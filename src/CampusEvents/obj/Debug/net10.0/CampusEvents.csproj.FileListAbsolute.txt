@@ -154,7 +154,6 @@ C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net1
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\scopedcss\bundle\CampusEvents.styles.css
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\scopedcss\projectbundle\CampusEvents.bundle.scp.css
-C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\compressed\v736ro7qqz-{0}-u54hdbvchp-u54hdbvchp.gz
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\compressed\0oaq32hdaj-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\compressed\x0qkvifsjc-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\compressed\9o1lpzw8kz-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -230,3 +229,4 @@ C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net1
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\CampusEvents.genruntimeconfig.cache
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\ref\CampusEvents.dll
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll
+C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\compressed\v736ro7qqz-{0}-e4s50io36q-e4s50io36q.gz

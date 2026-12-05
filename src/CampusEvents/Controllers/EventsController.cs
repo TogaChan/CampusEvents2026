@@ -208,7 +208,6 @@ public class EventsController : Controller
 		return RedirectToAction(nameof(Manage));
 	}
 
-
 	[HttpGet]
 	[Authorize]
 	public async Task<IActionResult> Edit(int id)
@@ -295,6 +294,149 @@ public class EventsController : Controller
 		return RedirectToAction(nameof(Manage));
 	}
 
+	[HttpPost]
+	[Authorize]
+	[ValidateAntiForgeryToken]
+	public async Task<IActionResult> Publish(int id)
+	{
+		var organizer = await _userManager.GetUserAsync(User);
 
+		if (organizer is null)
+		{
+			return Challenge();
+		}
 
+		var eventItem = await _context.Events
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id &&
+						eventItem.OrganizerId == organizer.Id);
+
+		if (eventItem is null)
+		{
+			TempData["ErrorMessage"] =
+					"The requested Event could not be found.";
+
+			return RedirectToAction(nameof(Manage));
+		}
+
+		if (eventItem.Status != EventStatus.Draft)
+		{
+			TempData["ErrorMessage"] =
+					"Only Draft Events can be published.";
+
+			return RedirectToAction(nameof(Manage));
+		}
+
+		eventItem.Status = EventStatus.Published;
+
+		await _context.SaveChangesAsync();
+
+		TempData["StatusMessage"] =
+				"Event published successfully.";
+
+		return RedirectToAction(nameof(Manage));
+	}
+
+	[HttpPost]
+	[Authorize]
+	[ValidateAntiForgeryToken]
+	public async Task<IActionResult> Cancel(int id)
+	{
+		var organizer = await _userManager.GetUserAsync(User);
+
+		if (organizer is null)
+		{
+			return Challenge();
+		}
+
+		var eventItem = await _context.Events
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id &&
+						eventItem.OrganizerId == organizer.Id);
+
+		if (eventItem is null)
+		{
+			TempData["ErrorMessage"] =
+					"The requested Event could not be found.";
+
+			return RedirectToAction(nameof(Manage));
+		}
+
+		if (eventItem.Status != EventStatus.Published)
+		{
+			TempData["ErrorMessage"] =
+					"Only Published Events can be cancelled.";
+
+			return RedirectToAction(nameof(Manage));
+		}
+
+		eventItem.Status = EventStatus.Cancelled;
+
+		await _context.SaveChangesAsync();
+
+		TempData["StatusMessage"] =
+				"Event cancelled successfully.";
+
+		return RedirectToAction(nameof(Manage));
+	}
+
+	[HttpGet]
+	[Authorize]
+	public async Task<IActionResult> Delete(int id)
+	{
+		var organizer = await _userManager.GetUserAsync(User);
+
+		if (organizer is null)
+		{
+			return Challenge();
+		}
+
+		var eventItem = await _context.Events
+				.AsNoTracking()
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id &&
+						eventItem.OrganizerId == organizer.Id);
+
+		if (eventItem is null)
+		{
+			return NotFound();
+		}
+
+		return View(eventItem);
+	}
+
+	[HttpPost]
+	[Authorize]
+	[ValidateAntiForgeryToken]
+	public async Task<IActionResult> DeleteConfirmed(int id)
+	{
+		var organizer = await _userManager.GetUserAsync(User);
+
+		if (organizer is null)
+		{
+			return Challenge();
+		}
+
+		var eventItem = await _context.Events
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id &&
+						eventItem.OrganizerId == organizer.Id);
+
+		if (eventItem is null)
+		{
+			TempData["ErrorMessage"] =
+					"The requested Event could not be found.";
+
+			return RedirectToAction(nameof(Manage));
+		}
+
+		_context.Events.Remove(eventItem);
+
+		await _context.SaveChangesAsync();
+
+		TempData["StatusMessage"] =
+				"Event deleted successfully.";
+
+		return RedirectToAction(nameof(Manage));
+	}
 }
