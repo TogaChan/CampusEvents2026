@@ -224,7 +224,7 @@ public class EventsController : Controller
 				.FirstOrDefaultAsync(eventItem =>
 						eventItem.Id == id &&
 						eventItem.OrganizerId == organizer.Id &&
-						eventItem.Status == EventStatus.Draft);
+						eventItem.Status != EventStatus.Cancelled);
 
 		if (eventItem is null)
 		{
@@ -265,7 +265,7 @@ public class EventsController : Controller
 				.FirstOrDefaultAsync(eventItem =>
 						eventItem.Id == id &&
 						eventItem.OrganizerId == organizer.Id &&
-						eventItem.Status == EventStatus.Draft);
+						eventItem.Status != EventStatus.Cancelled);
 
 		if (eventItem is null)
 		{

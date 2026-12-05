@@ -105,6 +105,10 @@ else
 				{
 					<div class="event-actions">
 
+						<a asp-controller="Events" asp-action="Edit" asp-route-id="@eventItem.Id" class="button-secondary">
+							Edit
+						</a>
+
 						<form asp-controller="Events" asp-action="Cancel" asp-route-id="@eventItem.Id" method="post">
 
 							<button type="submit" class="button-danger">
