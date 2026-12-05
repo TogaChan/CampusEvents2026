@@ -95,6 +95,32 @@ public class EventsController : Controller
 		return View(viewModel);
 	}
 
+
+
+	[HttpGet]
+	public async Task<IActionResult> Details(int id)
+	{
+		var eventItem = await _context.Events
+				.AsNoTracking()
+				.Include(eventItem => eventItem.Category)
+				.Include(eventItem => eventItem.Organizer)
+				.Include(eventItem => eventItem.Registrations)
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id);
+
+		if (eventItem is null)
+		{
+			return NotFound();
+		}
+
+		return View(eventItem);
+	}
+
+
+
+
+
+
 	[Authorize]
 	public async Task<IActionResult> Manage()
 	{
@@ -439,4 +465,87 @@ public class EventsController : Controller
 
 		return RedirectToAction(nameof(Manage));
 	}
+
+
+	[HttpPost]
+	[Authorize]
+	[ValidateAntiForgeryToken]
+	public async Task<IActionResult> Register(int id)
+	{
+		var participant = await _userManager.GetUserAsync(User);
+
+		if (participant is null)
+		{
+			return Challenge();
+		}
+
+		var eventItem = await _context.Events
+				.Include(eventItem => eventItem.Registrations)
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id);
+
+		if (eventItem is null)
+		{
+			return NotFound();
+		}
+
+		if (eventItem.Status != EventStatus.Published)
+		{
+			TempData["ErrorMessage"] =
+					"Only Published Events accept registrations.";
+
+			return RedirectToAction(
+					nameof(Details),
+					new { id });
+		}
+
+		var alreadyRegistered =
+				eventItem.Registrations.Any(registration =>
+						registration.UserId == participant.Id);
+
+		if (alreadyRegistered)
+		{
+			TempData["ErrorMessage"] =
+					"You are already registered for this Event.";
+
+			return RedirectToAction(
+					nameof(Details),
+					new { id });
+		}
+
+		if (eventItem.Registrations.Count >= eventItem.Capacity)
+		{
+			TempData["ErrorMessage"] =
+					"This Event is already full.";
+
+			return RedirectToAction(
+					nameof(Details),
+					new { id });
+		}
+
+		var registration = new Registration
+		{
+			UserId = participant.Id,
+			EventId = eventItem.Id,
+			CreatedAt = _timeProvider
+						.GetLocalNow()
+						.DateTime
+		};
+
+		_context.Registrations.Add(registration);
+
+		await _context.SaveChangesAsync();
+
+		TempData["StatusMessage"] =
+				"Registration completed successfully.";
+
+		return RedirectToAction(
+				nameof(Details),
+				new { id });
+	}
+
+
+
+
+
 }
