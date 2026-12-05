@@ -113,9 +113,28 @@ public class EventsController : Controller
 			return NotFound();
 		}
 
-		return View(eventItem);
-	}
+		var user = await _userManager.GetUserAsync(User);
 
+		var viewModel = new EventDetailsViewModel
+		{
+			EventItem = eventItem,
+
+			CurrentRegistrationCount =
+						eventItem.Registrations.Count,
+
+			RemainingCapacity =
+						eventItem.Capacity -
+						eventItem.Registrations.Count,
+
+			IsCurrentUserRegistered =
+						user is not null &&
+						eventItem.Registrations.Any(
+								registration =>
+										registration.UserId == user.Id)
+		};
+
+		return View(viewModel);
+	}
 
 
 

@@ -1,0 +1,51 @@
+@model IReadOnlyList<CampusEvents.Models.Registration>
+
+@{
+	ViewData["Title"] = "My Registrations";
+}
+
+<h1>My Registrations</h1>
+
+@if (Model.Count == 0)
+{
+	<p>
+		You have not registered for any Events.
+	</p>
+}
+else
+{
+	<table>
+
+		<thead>
+			<tr>
+				<th>Event</th>
+				<th>Category</th>
+				<th>Created</th>
+			</tr>
+		</thead>
+
+		<tbody>
+
+			@foreach (var registration in Model)
+			{
+				<tr>
+
+					<td>
+						@registration.Event.Title
+					</td>
+
+					<td>
+						@registration.Event.Category.Name
+					</td>
+
+					<td>
+						@registration.CreatedAt.ToString("f")
+					</td>
+
+				</tr>
+			}
+
+		</tbody>
+
+	</table>
+}

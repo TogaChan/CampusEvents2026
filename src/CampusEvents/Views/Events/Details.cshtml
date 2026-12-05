@@ -1,49 +1,49 @@
-@model CampusEvents.Models.Event
+@model CampusEvents.ViewModels.EventDetailsViewModel
 
 @{
 	ViewData["Title"] = "Event Details";
 }
 
-<h1>@Model.Title</h1>
+<h1>@Model.EventItem.Title</h1>
 
 <p>
 	<strong>Category:</strong>
-	@Model.Category.Name
+	@Model.EventItem.Category.Name
 </p>
 
 <p>
 	<strong>Location:</strong>
-	@Model.Location
+	@Model.EventItem.Location
 </p>
 
 <p>
 	<strong>Description:</strong>
-	@Model.Description
+	@Model.EventItem.Description
 </p>
 
 <p>
 	<strong>Starts:</strong>
-	@Model.StartDateTime.ToString("f")
+	@Model.EventItem.StartDateTime.ToString("f")
 </p>
 
 <p>
 	<strong>Ends:</strong>
-	@Model.EndDateTime.ToString("f")
+	@Model.EventItem.EndDateTime.ToString("f")
 </p>
 
 <p>
 	<strong>Capacity:</strong>
-	@Model.Capacity
+	@Model.EventItem.Capacity
 </p>
 
 <p>
 	<strong>Registrations:</strong>
-	@Model.Registrations.Count
+	@Model.CurrentRegistrationCount
 </p>
 
 <p>
 	<strong>Available Seats:</strong>
-	@(Model.Capacity - Model.Registrations.Count)
+	@Model.RemainingCapacity
 </p>
 
 @if (TempData["StatusMessage"] is string statusMessage)
@@ -60,9 +60,10 @@
 	</p>
 }
 
-@if (User.Identity?.IsAuthenticated ?? false)
+@if (User.Identity?.IsAuthenticated == true &&
+		!Model.IsCurrentUserRegistered)
 {
-	<form asp-controller="Events" asp-action="Register" asp-route-id="@Model.Id" method="post">
+	<form asp-controller="Events" asp-action="Register" asp-route-id="@Model.EventItem.Id" method="post">
 
 		<button type="submit">
 			Register
@@ -70,6 +71,3 @@
 
 	</form>
 }
-
-
-
