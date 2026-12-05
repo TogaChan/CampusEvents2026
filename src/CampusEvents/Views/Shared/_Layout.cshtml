@@ -9,6 +9,7 @@
 </head>
 
 <body>
+
     <header class="site-header">
         <div class="site-shell site-header-inner">
 
@@ -37,6 +38,33 @@
                             Privacy
                         </a>
                     </li>
+
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <li>
+                            <form asp-controller="Account" asp-action="Logout" method="post">
+
+                                <button type="submit">
+                                    Logout
+                                </button>
+
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li>
+                            <a asp-controller="Account" asp-action="Register">
+                                Register
+                            </a>
+                        </li>
+
+                        <li>
+                            <a asp-controller="Account" asp-action="Login">
+                                Login
+                            </a>
+                        </li>
+                    }
 
                 </ul>
 

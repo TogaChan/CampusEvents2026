@@ -229,3 +229,4 @@ C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net1
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\CampusEvents.pdb
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\CampusEvents.genruntimeconfig.cache
 C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\obj\Debug\net10.0\ref\CampusEvents.dll
+C:\Users\lozad\OneDrive\Desktop\CampusEvents2026\src\CampusEvents\bin\Debug\net10.0\Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll

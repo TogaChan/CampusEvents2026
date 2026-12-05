@@ -1,9 +1,10 @@
 using CampusEvents.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace CampusEvents.Data;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
 	public ApplicationDbContext(
 			DbContextOptions<ApplicationDbContext> options)
@@ -11,7 +12,7 @@ public class ApplicationDbContext : DbContext
 	{
 	}
 
-	public DbSet<ApplicationUser> Users => Set<ApplicationUser>();
+
 
 	public DbSet<Category> Categories => Set<Category>();
 
@@ -64,14 +65,14 @@ public class ApplicationDbContext : DbContext
 
 			entity.ToTable("Events", table =>
 					{
-					table.HasCheckConstraint(
-									"CK_Events_StartBeforeEnd",
-									"[StartDateTime] < [EndDateTime]");
+						table.HasCheckConstraint(
+										"CK_Events_StartBeforeEnd",
+										"[StartDateTime] < [EndDateTime]");
 
-					table.HasCheckConstraint(
-									"CK_Events_CapacityPositive",
-									"[Capacity] > 0");
-				});
+						table.HasCheckConstraint(
+										"CK_Events_CapacityPositive",
+										"[Capacity] > 0");
+					});
 		});
 	}
 }
