@@ -1,7 +1,10 @@
 using CampusEvents.Data;
 using CampusEvents.Models;
 using CampusEvents.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusEvents.Controllers;
@@ -11,17 +14,20 @@ public class EventsController : Controller
 	private readonly ILogger<EventsController> _logger;
 	private readonly ApplicationDbContext _context;
 	private readonly TimeProvider _timeProvider;
+	private readonly UserManager<ApplicationUser> _userManager;
 
 	private const int PublicPageSize = 10;
 
 	public EventsController(
 			ILogger<EventsController> logger,
 			ApplicationDbContext context,
-			TimeProvider timeProvider)
+			TimeProvider timeProvider,
+			UserManager<ApplicationUser> userManager)
 	{
 		_logger = logger;
 		_context = context;
 		_timeProvider = timeProvider;
+		_userManager = userManager;
 	}
 
 	public async Task<IActionResult> Index(
@@ -87,5 +93,118 @@ public class EventsController : Controller
 		};
 
 		return View(viewModel);
+	}
+
+	[Authorize]
+	public async Task<IActionResult> Manage()
+	{
+		var user = await _userManager.GetUserAsync(User);
+
+		if (user is null)
+		{
+			return Challenge();
+		}
+
+		var events = await _context.Events
+				.AsNoTracking()
+				.Include(eventItem => eventItem.Category)
+				.Where(eventItem => eventItem.OrganizerId == user.Id)
+				.OrderBy(eventItem => eventItem.StartDateTime)
+				.ToListAsync();
+
+		return View(events);
+	}
+
+	private async Task PopulateCategoryOptionsAsync(
+			EventInputModel model)
+	{
+		var categories = await _context.Categories
+				.AsNoTracking()
+				.OrderBy(category => category.Name)
+				.ToListAsync();
+
+		model.CategoryOptions = categories
+				.Select(category =>
+						new SelectListItem(
+								category.Name,
+								category.Id.ToString()))
+				.ToList();
+	}
+
+	private async Task ValidateCategoryAsync(
+			EventInputModel model)
+	{
+		if (!model.CategoryId.HasValue ||
+				model.CategoryId.Value <= 0)
+		{
+			return;
+		}
+
+		var categoryExists = await _context.Categories
+				.AnyAsync(category =>
+						category.Id == model.CategoryId.Value);
+
+		if (!categoryExists)
+		{
+			ModelState.AddModelError(
+					nameof(model.CategoryId),
+					"Select an existing Category.");
+		}
+	}
+
+	[HttpGet]
+	[Authorize]
+	public async Task<IActionResult> Create()
+	{
+		var model = new EventInputModel();
+
+		await PopulateCategoryOptionsAsync(model);
+
+		return View(model);
+	}
+
+	[HttpPost]
+	[Authorize]
+	[ValidateAntiForgeryToken]
+	public async Task<IActionResult> Create(
+			EventInputModel model)
+	{
+		await ValidateCategoryAsync(model);
+
+		if (!ModelState.IsValid)
+		{
+			await PopulateCategoryOptionsAsync(model);
+
+			return View(model);
+		}
+
+		var user = await _userManager.GetUserAsync(User);
+
+		if (user is null)
+		{
+			return Challenge();
+		}
+
+		var eventItem = new Event
+		{
+			Title = model.Title,
+			Description = model.Description,
+			CategoryId = model.CategoryId!.Value,
+			Location = model.Location,
+			StartDateTime = model.StartDateTime!.Value,
+			EndDateTime = model.EndDateTime!.Value,
+			Capacity = model.Capacity!.Value,
+			Status = EventStatus.Draft,
+			CreatedAt = _timeProvider
+						.GetLocalNow()
+						.DateTime,
+			OrganizerId = user.Id
+		};
+
+		_context.Events.Add(eventItem);
+
+		await _context.SaveChangesAsync();
+
+		return RedirectToAction(nameof(Manage));
 	}
 }
