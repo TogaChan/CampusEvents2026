@@ -207,4 +207,94 @@ public class EventsController : Controller
 
 		return RedirectToAction(nameof(Manage));
 	}
+
+
+	[HttpGet]
+	[Authorize]
+	public async Task<IActionResult> Edit(int id)
+	{
+		var organizer = await _userManager.GetUserAsync(User);
+
+		if (organizer is null)
+		{
+			return Challenge();
+		}
+
+		var eventItem = await _context.Events
+				.AsNoTracking()
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id &&
+						eventItem.OrganizerId == organizer.Id &&
+						eventItem.Status == EventStatus.Draft);
+
+		if (eventItem is null)
+		{
+			return NotFound();
+		}
+
+		var model = new EventInputModel
+		{
+			Title = eventItem.Title,
+			Description = eventItem.Description,
+			CategoryId = eventItem.CategoryId,
+			Location = eventItem.Location,
+			StartDateTime = eventItem.StartDateTime,
+			EndDateTime = eventItem.EndDateTime,
+			Capacity = eventItem.Capacity
+		};
+
+		await PopulateCategoryOptionsAsync(model);
+
+		return View(model);
+	}
+
+	[HttpPost]
+	[Authorize]
+	[ValidateAntiForgeryToken]
+	public async Task<IActionResult> Edit(
+			int id,
+			EventInputModel model)
+	{
+		var organizer = await _userManager.GetUserAsync(User);
+
+		if (organizer is null)
+		{
+			return Challenge();
+		}
+
+		var eventItem = await _context.Events
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id &&
+						eventItem.OrganizerId == organizer.Id &&
+						eventItem.Status == EventStatus.Draft);
+
+		if (eventItem is null)
+		{
+			return NotFound();
+		}
+
+		await ValidateCategoryAsync(model);
+
+		if (!ModelState.IsValid)
+		{
+			await PopulateCategoryOptionsAsync(model);
+
+			return View(model);
+		}
+
+		eventItem.Title = model.Title.Trim();
+		eventItem.Description = model.Description.Trim();
+		eventItem.CategoryId = model.CategoryId!.Value;
+		eventItem.Location = model.Location.Trim();
+		eventItem.StartDateTime = model.StartDateTime!.Value;
+		eventItem.EndDateTime = model.EndDateTime!.Value;
+		eventItem.Capacity = model.Capacity!.Value;
+
+		await _context.SaveChangesAsync();
+
+		return RedirectToAction(nameof(Manage));
+	}
+
+
+
 }
