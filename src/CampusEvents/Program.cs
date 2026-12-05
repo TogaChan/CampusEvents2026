@@ -2,6 +2,7 @@ using CampusEvents.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using CampusEvents.Models;
+using CampusEvents.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,7 +28,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddDefaultTokenProviders();
 
 
-
+builder.Services.AddScoped<RegistrationService>();
 
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 

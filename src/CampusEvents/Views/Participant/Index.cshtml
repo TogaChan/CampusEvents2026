@@ -5,9 +5,33 @@
 <h1>Participant Area</h1>
 
 <p>
-	You are authenticated and can access this protected page.
+	Welcome to the Participant Area.
 </p>
 
 <p>
 	Signed in as <strong>@User.Identity?.Name</strong>
+</p>
+
+<p>
+	Use the navigation menu to:
+</p>
+
+<ul>
+	<li>
+		Browse Published Events.
+	</li>
+
+	<li>
+		Register for available Events.
+	</li>
+
+	<li>
+		Review your Registration history.
+	</li>
+</ul>
+
+<p>
+	<a asp-controller="Registrations" asp-action="Mine">
+		View My Registrations
+	</a>
 </p>
