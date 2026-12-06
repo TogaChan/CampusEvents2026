@@ -1,0 +1,68 @@
+@model IReadOnlyList<CampusEvents.ViewModels.AdminUserViewModel>
+
+@{
+	ViewData["Title"] = "Users";
+}
+
+<h1>Users</h1>
+
+<table>
+
+	<thead>
+		<tr>
+			<th>Name</th>
+			<th>Email</th>
+			<th>Organizer</th>
+			<th>Actions</th>
+		</tr>
+	</thead>
+
+	<tbody>
+
+		@foreach (var user in Model)
+		{
+			<tr>
+
+				<td>
+					@user.DisplayName
+				</td>
+
+				<td>
+					@user.Email
+				</td>
+
+				<td>
+					@(user.IsOrganizer ? "Yes" : "No")
+				</td>
+
+				<td>
+
+					@if (user.IsOrganizer)
+					{
+						<form asp-controller="AdminUsers" asp-action="RemoveOrganizer" asp-route-id="@user.Id" method="post">
+
+							<button type="submit">
+								Remove Organizer
+							</button>
+
+						</form>
+					}
+					else
+					{
+						<form asp-controller="AdminUsers" asp-action="MakeOrganizer" asp-route-id="@user.Id" method="post">
+
+							<button type="submit">
+								Make Organizer
+							</button>
+
+						</form>
+					}
+
+				</td>
+
+			</tr>
+		}
+
+	</tbody>
+
+</table>

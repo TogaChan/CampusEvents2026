@@ -1,0 +1,30 @@
+@model CampusEvents.ViewModels.CategoryInputModel
+
+@{
+	ViewData["Title"] = "Edit Category";
+	var categoryId = ViewContext.RouteData.Values["id"];
+}
+
+<h1>Edit Category</h1>
+
+<form asp-action="Edit" asp-route-id="@categoryId" method="post">
+
+	<div asp-validation-summary="All"></div>
+
+	<div>
+		<label asp-for="Name"></label>
+		<input asp-for="Name" />
+		<span asp-validation-for="Name"></span>
+	</div>
+
+	<button type="submit">
+		Save Changes
+	</button>
+
+</form>
+
+<p>
+	<a asp-action="Index">
+		Back to Categories
+	</a>
+</p>

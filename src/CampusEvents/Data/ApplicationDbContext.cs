@@ -37,10 +37,15 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 		});
 
 		modelBuilder.Entity<Category>(entity =>
-		{
-			entity.Property(category => category.Name)
-							.IsRequired();
-		});
+{
+	entity.Property(category => category.Name)
+			.IsRequired()
+			.HasMaxLength(100)
+			.UseCollation("Latin1_General_100_CI_AS");
+
+	entity.HasIndex(category => category.Name)
+			.IsUnique();
+});
 
 		modelBuilder.Entity<Event>(entity =>
 		{
@@ -65,14 +70,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
 			entity.ToTable("Events", table =>
 					{
-					table.HasCheckConstraint(
-									"CK_Events_StartBeforeEnd",
-									"[StartDateTime] < [EndDateTime]");
+						table.HasCheckConstraint(
+										"CK_Events_StartBeforeEnd",
+										"[StartDateTime] < [EndDateTime]");
 
-					table.HasCheckConstraint(
-									"CK_Events_CapacityPositive",
-									"[Capacity] > 0");
-				});
+						table.HasCheckConstraint(
+										"CK_Events_CapacityPositive",
+										"[Capacity] > 0");
+					});
 		});
 
 		modelBuilder.Entity<Registration>(entity =>
@@ -89,10 +94,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
 			entity.HasIndex(registration =>
 							new
-						{
-							registration.UserId,
-							registration.EventId
-						})
+							{
+								registration.UserId,
+								registration.EventId
+							})
 							.IsUnique();
 		});
 	}

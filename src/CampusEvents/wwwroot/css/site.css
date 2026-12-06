@@ -137,3 +137,18 @@ textarea:focus-visible {
   border: 1px solid #cccccc;
   margin-top: 1rem;
 }
+.management-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.management-card {
+  border: 1px solid #cccccc;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+.management-card h2 {
+  margin-top: 0;
+}

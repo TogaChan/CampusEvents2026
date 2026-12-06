@@ -1,0 +1,66 @@
+@model CampusEvents.ViewModels.OrganizerRegistrationViewModel
+
+@{
+	ViewData["Title"] = "Event Registrations";
+}
+
+<h1>@Model.EventTitle</h1>
+
+<p>
+	<strong>Capacity:</strong>
+	@Model.Capacity
+</p>
+
+<p>
+	<strong>Registered:</strong>
+	@Model.CurrentRegistrationCount
+</p>
+
+<p>
+	<strong>Remaining:</strong>
+	@Model.RemainingCapacity
+</p>
+
+@if (Model.Participants.Count == 0)
+{
+	<p>
+		No Participants have registered for this Event.
+	</p>
+}
+else
+{
+	<table>
+
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Email</th>
+				<th>Registered</th>
+			</tr>
+		</thead>
+
+		<tbody>
+
+			@foreach (var participant in Model.Participants)
+			{
+				<tr>
+
+					<td>
+						@participant.DisplayName
+					</td>
+
+					<td>
+						@participant.Email
+					</td>
+
+					<td>
+						@participant.RegisteredAt.ToString("f")
+					</td>
+
+				</tr>
+			}
+
+		</tbody>
+
+	</table>
+}

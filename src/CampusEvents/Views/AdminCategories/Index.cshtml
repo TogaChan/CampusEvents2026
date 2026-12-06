@@ -1,0 +1,62 @@
+@model IReadOnlyList<CampusEvents.Models.Category>
+
+@{
+	ViewData["Title"] = "Categories";
+}
+
+<h1>Categories</h1>
+
+<p>
+	<a asp-controller="AdminCategories" asp-action="Create">
+		Create Category
+	</a>
+</p>
+
+@if (Model.Count == 0)
+{
+	<p>
+		No Categories were found.
+	</p>
+}
+else
+{
+	<table>
+
+		<thead>
+			<tr>
+				<th>Name</th>
+				<th>Actions</th>
+			</tr>
+		</thead>
+
+		<tbody>
+
+			@foreach (var category in Model)
+			{
+				<tr>
+
+					<td>
+						@category.Name
+					</td>
+
+					<td>
+
+						<a asp-controller="AdminCategories" asp-action="Edit" asp-route-id="@category.Id">
+							Edit
+						</a>
+
+						|
+
+						<a asp-controller="AdminCategories" asp-action="Delete" asp-route-id="@category.Id">
+							Delete
+						</a>
+
+					</td>
+
+				</tr>
+			}
+
+		</tbody>
+
+	</table>
+}

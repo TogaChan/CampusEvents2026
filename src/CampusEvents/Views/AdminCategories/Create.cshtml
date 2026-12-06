@@ -1,0 +1,29 @@
+@model CampusEvents.ViewModels.CategoryInputModel
+
+@{
+	ViewData["Title"] = "Create Category";
+}
+
+<h1>Create Category</h1>
+
+<form method="post">
+
+	<div asp-validation-summary="All"></div>
+
+	<div>
+		<label asp-for="Name"></label>
+		<input asp-for="Name" />
+		<span asp-validation-for="Name"></span>
+	</div>
+
+	<button type="submit">
+		Create Category
+	</button>
+
+</form>
+
+<p>
+	<a asp-action="Index">
+		Back to Categories
+	</a>
+</p>

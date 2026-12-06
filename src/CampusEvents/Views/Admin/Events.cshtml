@@ -1,0 +1,78 @@
+@model CampusEvents.ViewModels.AdminEventsViewModel
+
+@{
+	ViewData["Title"] = "All Events";
+}
+
+<h1>All Events</h1>
+
+<p>
+	Total Events: @Model.TotalCount
+</p>
+
+<table>
+
+	<thead>
+		<tr>
+			<th>Title</th>
+			<th>Status</th>
+			<th>Category</th>
+			<th>Organizer</th>
+			<th>Actions</th>
+		</tr>
+	</thead>
+
+	<tbody>
+
+		@foreach (var eventItem in Model.Events)
+		{
+			<tr>
+
+				<td>
+					@eventItem.Title
+				</td>
+
+				<td>
+					@eventItem.Status
+				</td>
+
+				<td>
+					@eventItem.Category.Name
+				</td>
+
+				<td>
+					@eventItem.Organizer.DisplayName
+				</td>
+
+				<td>
+
+					<a asp-controller="Events" asp-action="Details" asp-route-id="@eventItem.Id">
+						View
+					</a>
+
+					@if (eventItem.Status == EventStatus.Published)
+					{
+						<form asp-controller="Admin" asp-action="CancelEvent" asp-route-id="@eventItem.Id" method="post"
+									style="display:inline;">
+
+							<button type="submit">
+								Cancel Event
+							</button>
+
+						</form>
+					}
+
+				</td>
+			</tr>
+		}
+
+	</tbody>
+
+</table>
+
+@if (Model.TotalPages > 1)
+{
+	<p>
+		Page @Model.CurrentPage of @Model.TotalPages
+	</p>
+}

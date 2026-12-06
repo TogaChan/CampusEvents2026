@@ -1,11 +1,13 @@
 @using CampusEvents.Models
 @model IReadOnlyList<Event>
+
 @inject TimeProvider Clock
 
 @{
 	ViewData["Title"] = "Manage Events";
 	var now = Clock.GetLocalNow().DateTime;
 }
+
 <header class="page-heading">
 
 	<div>
@@ -21,6 +23,7 @@
 	</a>
 
 </header>
+
 @if (TempData["StatusMessage"] is string statusMessage)
 {
 	<p class="status-message" role="status">
@@ -91,6 +94,10 @@ else
 							Edit
 						</a>
 
+						<a asp-controller="Events" asp-action="Registrations" asp-route-id="@eventItem.Id">
+							View Registrations
+						</a>
+
 						<form asp-controller="Events" asp-action="Publish" asp-route-id="@eventItem.Id" method="post">
 
 							<button type="submit">
@@ -107,6 +114,10 @@ else
 
 						<a asp-controller="Events" asp-action="Edit" asp-route-id="@eventItem.Id" class="button-secondary">
 							Edit
+						</a>
+
+						<a asp-controller="Events" asp-action="Registrations" asp-route-id="@eventItem.Id">
+							View Registrations
 						</a>
 
 						<form asp-controller="Events" asp-action="Cancel" asp-route-id="@eventItem.Id" method="post">
@@ -126,6 +137,10 @@ else
 				else if (eventItem.Status == EventStatus.Cancelled)
 				{
 					<div class="event-actions">
+
+						<a asp-controller="Events" asp-action="Registrations" asp-route-id="@eventItem.Id">
+							View Registrations
+						</a>
 
 						<a asp-controller="Events" asp-action="Delete" asp-route-id="@eventItem.Id">
 							Delete

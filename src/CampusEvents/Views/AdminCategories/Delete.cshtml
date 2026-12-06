@@ -1,0 +1,35 @@
+@model CampusEvents.ViewModels.CategoryDeleteViewModel
+
+@{
+	ViewData["Title"] = "Delete Category";
+}
+
+<h1>Delete Category</h1>
+
+<p>
+	<strong>Name:</strong>
+	@Model.Name
+</p>
+
+@if (Model.IsInUse)
+{
+	<p class="error-message">
+		This Category is currently assigned to one or more Events and cannot be deleted.
+	</p>
+}
+else
+{
+	<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+
+		<button type="submit" class="button-danger">
+			Delete Category
+		</button>
+
+	</form>
+}
+
+<p>
+	<a asp-action="Index">
+		Back to Categories
+	</a>
+</p>

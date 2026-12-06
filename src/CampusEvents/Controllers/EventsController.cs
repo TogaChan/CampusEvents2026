@@ -319,6 +319,29 @@ public class EventsController : Controller
 
 		await ValidateCategoryAsync(model);
 
+
+
+		var currentRegistrations =
+				await _context.Registrations
+						.CountAsync(registration =>
+								registration.EventId == eventItem.Id);
+
+		if (model.Capacity.HasValue &&
+				model.Capacity.Value < currentRegistrations)
+		{
+			ModelState.AddModelError(
+					nameof(model.Capacity),
+					$"Capacity cannot be less than the current registration count ({currentRegistrations}).");
+		}
+
+
+
+
+
+
+
+
+
 		if (!ModelState.IsValid)
 		{
 			await PopulateCategoryOptionsAsync(model);
@@ -475,6 +498,25 @@ public class EventsController : Controller
 			return RedirectToAction(nameof(Manage));
 		}
 
+
+		var registrationCount =
+				await _context.Registrations
+						.CountAsync(registration =>
+								registration.EventId == eventItem.Id);
+
+		if (registrationCount > 0)
+		{
+			TempData["ErrorMessage"] =
+					"Events with active Registrations cannot be deleted.";
+
+			return RedirectToAction(nameof(Manage));
+		}
+
+
+
+
+
+
 		_context.Events.Remove(eventItem);
 
 		await _context.SaveChangesAsync();
@@ -562,6 +604,69 @@ public class EventsController : Controller
 				nameof(Details),
 				new { id });
 	}
+
+
+
+
+	[HttpGet]
+	[Authorize]
+	public async Task<IActionResult> Registrations(int id)
+	{
+		var organizer = await _userManager.GetUserAsync(User);
+
+		if (organizer is null)
+		{
+			return Challenge();
+		}
+
+		var eventItem = await _context.Events
+				.AsNoTracking()
+				.Include(eventItem => eventItem.Registrations)
+						.ThenInclude(registration => registration.User)
+				.FirstOrDefaultAsync(eventItem =>
+						eventItem.Id == id &&
+						eventItem.OrganizerId == organizer.Id);
+
+		if (eventItem is null)
+		{
+			return NotFound();
+		}
+
+		var viewModel = new OrganizerRegistrationViewModel
+		{
+			EventId = eventItem.Id,
+			EventTitle = eventItem.Title,
+			Capacity = eventItem.Capacity,
+
+			CurrentRegistrationCount =
+						eventItem.Registrations.Count,
+
+			RemainingCapacity =
+						eventItem.Capacity -
+						eventItem.Registrations.Count,
+
+			Participants = eventItem.Registrations
+						.OrderBy(registration => registration.CreatedAt)
+						.Select(registration =>
+								new OrganizerRegistrationParticipantViewModel
+								{
+									DisplayName =
+												registration.User.DisplayName,
+
+									Email =
+												registration.User.Email ?? string.Empty,
+
+									RegisteredAt =
+												registration.CreatedAt
+								})
+						.ToList()
+		};
+
+		return View(viewModel);
+	}
+
+
+
 
 
 

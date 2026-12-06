@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using CampusEvents.Models;
 using CampusEvents.Services;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,10 +69,27 @@ if (app.Environment.IsDevelopment())
     var timeProvider =
         scope.ServiceProvider.GetRequiredService<TimeProvider>();
 
+    var roleManager =
+        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
     await DbInitializer.SeedAsync(
         context,
         timeProvider);
+
+    var roles = new[]
+    {
+        "Administrator",
+        "Organizer",
+        "Participant"
+    };
+
+    foreach (var role in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            await roleManager.CreateAsync(
+                new IdentityRole(role));
+        }
+    }
 }
-
-
 app.Run();
