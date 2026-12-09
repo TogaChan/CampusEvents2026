@@ -1,0 +1,17 @@
+# Build outputs
+**/bin/
+**/obj/
+publish/
+test-results/
+work/
+
+# Local IDE and tool state
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example

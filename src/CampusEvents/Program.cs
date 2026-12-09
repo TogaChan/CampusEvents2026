@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using CampusEvents.Models;
 using CampusEvents.Services;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpLogging;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,9 +41,13 @@ builder.Services.AddRateLimiter(options =>
         });
 });
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+var configuredConnection =
+    builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration["DATABASE_URL"]
     ?? throw new InvalidOperationException(
-        "Connection string 'DefaultConnection' was not found.");
+        "Set ConnectionStrings__DefaultConnection or DATABASE_URL to a PostgreSQL connection string.");
+
+var connectionString = ToNpgsqlConnectionString(configuredConnection);
 
 
 
@@ -53,7 +57,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 
 builder.Services.AddDbContext<ApplicationDbContext>(
-    options => options.UseSqlServer(connectionString));
+    options => options.UseNpgsql(connectionString));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -128,3 +132,34 @@ if (app.Environment.IsDevelopment())
     }
 }
 app.Run();
+
+static string ToNpgsqlConnectionString(string connectionString)
+{
+	if (!Uri.TryCreate(connectionString, UriKind.Absolute, out var uri) ||
+		(uri.Scheme != "postgres" && uri.Scheme != "postgresql"))
+	{
+		return connectionString;
+	}
+
+	var credentials = uri.UserInfo.Split(':', 2);
+	var database = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/'));
+	if (credentials.Length != 2 ||
+		string.IsNullOrWhiteSpace(uri.Host) ||
+		string.IsNullOrWhiteSpace(database))
+	{
+		throw new InvalidOperationException(
+			"DATABASE_URL must include a PostgreSQL username, password, host, and database.");
+	}
+
+	var builder = new NpgsqlConnectionStringBuilder
+	{
+		Host = uri.Host,
+		Port = uri.IsDefaultPort ? 5432 : uri.Port,
+		Database = database,
+		Username = Uri.UnescapeDataString(credentials[0]),
+		Password = Uri.UnescapeDataString(credentials[1]),
+		SslMode = SslMode.VerifyFull
+	};
+
+	return builder.ConnectionString;
+}

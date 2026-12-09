@@ -2,25 +2,75 @@ name: CEMS CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-test-publish:
     runs-on: windows-latest
+    timeout-minutes: 35
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-      - name: Setup .NET
+      - name: Set up .NET 10
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore
-        run: dotnet restore
+      - name: Restore test and application projects
+        run: dotnet restore tests/CampusEvents.Tests/CampusEvents.Tests.csproj
 
-      - name: Build
-        run: dotnet build --no-restore
+      - name: Build application and tests (Release)
+        run: dotnet build tests/CampusEvents.Tests/CampusEvents.Tests.csproj --configuration Release --no-restore
 
-      - name: Test
-        run: dotnet test --no-build
+      - name: Run test suite
+        run: dotnet test tests/CampusEvents.Tests/CampusEvents.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=CemsCi.trx" --results-directory test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cems-test-results-${{ github.run_id }}
+          path: test-results/*.trx
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish tested application
+        run: dotnet publish src/CampusEvents/CampusEvents.csproj --configuration Release --no-build --output publish
+
+      - name: Restore EF tooling and generate PostgreSQL migration script
+        run: |
+          dotnet tool restore
+          dotnet ef migrations script --idempotent --project src/CampusEvents/CampusEvents.csproj --output cems-postgres-migration.sql
+
+      - name: Package release and calculate SHA-256
+        shell: pwsh
+        run: |
+          Compress-Archive -Path .\publish\* -DestinationPath .\cems-release.zip -Force
+          $releaseDigest = (Get-FileHash .\cems-release.zip -Algorithm SHA256).Hash
+          $migrationDigest = (Get-FileHash .\cems-postgres-migration.sql -Algorithm SHA256).Hash
+          "Source commit: $env:GITHUB_SHA" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "Release ZIP SHA-256: $releaseDigest" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "PostgreSQL migration SQL SHA-256: $migrationDigest" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          $releaseDigest | Set-Content .\cems-release.sha256
+          $migrationDigest | Set-Content .\cems-migration.sha256
+
+      - name: Upload release evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: cems-release-${{ github.sha }}
+          path: |
+            cems-release.zip
+            cems-release.sha256
+            cems-postgres-migration.sql
+            cems-migration.sha256
+          if-no-files-found: error
+          retention-days: 14

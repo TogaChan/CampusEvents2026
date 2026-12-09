@@ -1,54 +1,33 @@
 # Production Readiness Assessment
 
-## Security
+## Current deployment path
 
-- Authentication enabled with ASP.NET Core Identity.
-- Authorization enforced through protected controllers and actions.
-- Anti-forgery validation enabled on state-changing POST requests.
-- Rate limiting enabled for account registration and login endpoints.
-- Administrative workflows restricted through secure navigation paths.
+- Application: ASP.NET Core MVC on .NET 10, packaged with `Dockerfile.vercel`.
+- Hosting: Vercel.
+- Database: Neon PostgreSQL, replacing the previous local SQL Server setup for this deployment by explicit project-owner choice.
+- Secrets: configure `DATABASE_URL` in Vercel Project Settings for Production and Preview. Never commit the value or paste it into workflow logs.
+- Public homepage and CSS were observed working at https://campuseventskiara.vercel.app on a prior ready deployment.
 
-## Data Integrity
+## Verified locally / in source
 
-- Entity Framework Core migrations applied successfully.
-- Category uniqueness enforced through database constraints.
-- Registration duplication prevented.
-- Event capacity validation enforced.
-- Organizer ownership validation enforced.
+- Identity, authorization attributes, antiforgery validation, account rate limiting, and development-only demo seeding remain in the application.
+- Static files are served through ASP.NET Core; the shared layout references the site stylesheet.
+- EF Core uses Npgsql and a PostgreSQL migration is present.
+- CI now restores, builds, runs tests, publishes a ZIP, calculates SHA-256, and uploads artifacts when run successfully.
+- Azure deployment workflow was removed because Azure is not the selected host.
 
-## Reliability
+## Required before production acceptance
 
-- Registration cancellation releases event capacity.
-- Participant registration workflow verified.
-- Event lifecycle transitions verified.
-- Administrative cancellation workflow verified.
-- Category management workflow verified.
+- [ ] A successful GitHub Actions CI run for the PostgreSQL source commit, with actual test count and passing result.
+- [ ] Release ZIP and SHA-256 artifact retained; digest matches a downloaded artifact.
+- [ ] Apply the reviewed EF migration to the intended Neon database using an explicitly authorized operator action. The web runtime should not receive schema-owner privileges.
+- [ ] Confirm Vercel has the Neon `DATABASE_URL` secret in the intended environments without exposing it in logs.
+- [ ] Confirm the Vercel deployment points to the tested commit and reaches the database over TLS.
+- [ ] Exercise disposable Participant, Organizer, and Administrator accounts and verify access boundaries.
+- [ ] Verify registration, capacity, cancellation, and data persistence after refresh and ordinary redeployment.
+- [ ] Review runtime logs, HTTPS behavior, error handling, session/data-protection behavior, and recovery options.
+- [ ] Rehearse the demonstration and record actual evidence in `Project1-Traceability.md`.
 
-## Operational Readiness
+## Release decision
 
-- Administrative dashboard implemented.
-- Event oversight implemented.
-- Organizer membership management implemented.
-- Category management implemented.
-- Registration oversight implemented.
-
-## Regression Testing
-
-Verified manually:
-
-- Home page
-- Event catalog
-- Search and filtering
-- Authentication
-- Registration flow
-- Organizer workflows
-- Administrative workflows
-
-See:
-
-- docs/Regression-Test-Checklist.md
-- docs/Project1-Traceability.md
-
-## Release Decision
-
-Status: Ready for final verification and deployment candidate review.
+Status: **Deployment candidate; production acceptance is pending.** The prior Vercel homepage/CSS check is not evidence of a successful PostgreSQL-backed release. Do not claim all Lesson 10 acceptance criteria are complete until the checklist above has evidence.

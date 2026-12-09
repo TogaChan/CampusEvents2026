@@ -1,38 +1,36 @@
 # Recovery and Incident Response
 
-## Severity Levels
+## Severity levels
 
 ### Critical
 
-- Application unavailable
-- Database unavailable
-- Authentication unavailable
+- Production application unavailable.
+- Neon database unavailable or suspected data loss.
+- Authentication or authorization boundary failure.
 
 ### High
 
-- Organizer workflows unavailable
-- Registration failures
+- Registration, organizer, or administrator workflows fail.
+- Persistent database errors or migration mismatch.
 
 ### Medium
 
-- Administrative reports unavailable
+- Search, filtering, static files, or noncritical pages fail.
 
 ### Low
 
-- Cosmetic issues
-- Documentation issues
+- Cosmetic or documentation issue with core workflows available.
 
-## Recovery Procedure
+## Response procedure
 
-1. Verify service availability.
-2. Review application logs.
-3. Confirm database connectivity.
-4. Validate authentication services.
-5. Restore from known good deployment if required.
+1. Record the time, affected Vercel deployment ID/commit, URL, and user-visible symptom. Do not record secrets or personal information.
+2. Check Vercel deployment and runtime logs and Neon availability.
+3. Determine whether the incident followed an application release or schema migration.
+4. If the application release is faulty and the current schema remains compatible, roll back to the last known good Vercel deployment.
+5. For a database incident, stop writes if necessary and use Neon-supported recovery/restore procedures. Never run reset, drop, or destructive migration commands against production as a quick fix.
+6. Verify authentication, role boundaries, database-backed routes, and persisted data after recovery.
+7. Record root cause, timeline, mitigation, recovery evidence, and preventive actions.
 
-## Post-Incident Review
+## Recovery rehearsal status
 
-- Root cause
-- Timeline
-- Mitigation
-- Preventive actions
+No production recovery rehearsal is recorded yet. Rehearse only in a disposable environment and document the observed result before marking recovery readiness complete.

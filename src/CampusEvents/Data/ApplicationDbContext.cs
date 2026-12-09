@@ -22,6 +22,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 	{
 		base.OnModelCreating(modelBuilder);
 
+		modelBuilder.HasPostgresExtension("citext");
+
 		modelBuilder.Entity<ApplicationUser>(entity =>
 		{
 			entity.ToTable("AspNetUsers");
@@ -41,7 +43,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 	entity.Property(category => category.Name)
 			.IsRequired()
 			.HasMaxLength(100)
-			.UseCollation("Latin1_General_100_CI_AS");
+			.HasColumnType("citext");
 
 	entity.HasIndex(category => category.Name)
 			.IsUnique();
@@ -49,6 +51,15 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 
 		modelBuilder.Entity<Event>(entity =>
 		{
+			entity.Property(eventItem => eventItem.StartDateTime)
+							.HasColumnType("timestamp without time zone");
+
+			entity.Property(eventItem => eventItem.EndDateTime)
+							.HasColumnType("timestamp without time zone");
+
+			entity.Property(eventItem => eventItem.CreatedAt)
+							.HasColumnType("timestamp without time zone");
+
 			entity.Property(eventItem => eventItem.Title)
 							.IsRequired();
 
@@ -72,16 +83,19 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 					{
 						table.HasCheckConstraint(
 										"CK_Events_StartBeforeEnd",
-										"[StartDateTime] < [EndDateTime]");
+										"\"StartDateTime\" < \"EndDateTime\"");
 
 						table.HasCheckConstraint(
 										"CK_Events_CapacityPositive",
-										"[Capacity] > 0");
+										"\"Capacity\" > 0");
 					});
 		});
 
 		modelBuilder.Entity<Registration>(entity =>
 		{
+			entity.Property(registration => registration.CreatedAt)
+							.HasColumnType("timestamp without time zone");
+
 			entity.HasOne(registration => registration.User)
 							.WithMany(user => user.Registrations)
 							.HasForeignKey(registration => registration.UserId)

@@ -1,31 +1,33 @@
-# Operations Standard Operating Procedure (SOP)
+# Operations Standard Operating Procedure
 
-## Daily Health Check
+## Daily health check
 
-1. Verify the application starts successfully.
-2. Verify database connectivity.
-3. Verify authentication works.
-4. Verify event catalog loads.
-5. Verify administrative pages load.
+1. Open the Vercel production URL and confirm the homepage and static CSS load.
+2. Review Vercel runtime logs for startup, database, or authentication errors. Do not share logs containing secrets or personal data.
+3. Check the event catalog and sign-in using approved disposable accounts.
+4. Confirm database availability in Neon without exposing connection details.
 
-## Weekly Review
+## Release procedure
 
-1. Review event registrations.
-2. Review organizer assignments.
-3. Review category management changes.
-4. Review application logs.
+1. Review the source changes and ensure no credentials, database files, or generated build output are staged.
+2. Push the reviewed source to GitHub. The `CEMS CI` workflow must pass restore, Release build, tests, publish, and artifact checksum steps.
+3. Retain the CI run URL, tested commit SHA, test result, release artifact, and SHA-256 digest.
+4. For a schema change, review the EF migration and apply it as a separate, authorized database operation before promoting the application. Never run production schema updates automatically using the web runtime identity.
+5. Add or verify `DATABASE_URL` in Vercel Project Settings for the required environments. Keep it secret.
+6. Confirm Vercel deployed the intended tested commit. Smoke-test the homepage, stylesheet, catalog, and database-backed routes.
+7. Run the acceptance checks in `Production-Readiness.md`; record results in `Project1-Traceability.md`.
 
-## Deployment Procedure
+## Database and secret handling
 
-1. Build solution.
-2. Execute regression checklist.
-3. Apply migrations.
-4. Deploy application package.
-5. Validate production startup.
-6. Execute post-deployment verification.
+- Neon is the selected production database for this deployment. The former local SQL Server database is not automatically copied.
+- Do not put connection strings in source control, screenshots, CI output, or support messages.
+- Keep schema-migration authority separate from the database credentials used by the running application.
+- Do not use development seed data on the public production host.
 
-## Emergency Contacts
+## Rollback
 
-- System Administrator
-- Database Administrator
-- Application Support Team
+1. Identify the affected Vercel deployment and the last known good deployment.
+2. Review whether a database migration was applied. Rolling back application code does not reverse schema changes.
+3. Use Vercel's deployment rollback only when the prior application version is compatible with the current schema.
+4. Confirm the homepage, static files, database routes, and logs after rollback.
+5. Record the incident and recovery evidence in `Recovery-and-Incident-Response.md`.
