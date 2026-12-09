@@ -152,3 +152,151 @@ textarea:focus-visible {
 .management-card h2 {
   margin-top: 0;
 }
+
+/* ---------- MODERN VISUAL UPGRADE ---------- */
+
+body {
+  background: linear-gradient(to bottom, #eef8ee, #f8fff8);
+}
+
+.site-header {
+  background-color: #2e7d32;
+  border-bottom: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.site-brand {
+  color: white;
+  font-size: 1.2rem;
+}
+
+.site-brand:hover {
+  color: #dff5df;
+}
+
+.site-nav-link {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.site-nav-link:hover {
+  color: #dff5df;
+}
+
+.page-content {
+  padding-top: 2rem;
+}
+
+.event-management-item,
+.management-card,
+.confirmation-panel,
+table {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.event-management-item {
+  padding: 1rem;
+}
+
+.management-card {
+  padding: 1.25rem;
+  transition: transform 0.2s ease;
+}
+
+.management-card:hover {
+  transform: translateY(-3px);
+}
+
+h1 {
+  color: #1b5e20;
+}
+
+h2 {
+  color: #2e7d32;
+}
+
+button,
+.button-primary,
+.button-secondary,
+.button-danger {
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.button-primary,
+button {
+  background-color: #2e7d32;
+  color: white;
+}
+
+.button-primary:hover,
+button:hover {
+  background-color: #1b5e20;
+}
+
+.button-secondary {
+  background-color: #1565c0;
+  color: white;
+}
+
+.button-secondary:hover {
+  background-color: #0d47a1;
+}
+
+.button-danger:hover {
+  background-color: #b71c1c;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+}
+
+th {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+tr:hover {
+  background-color: #f4fbf4;
+}
+
+.registration-list,
+.event-management-list,
+.management-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.site-footer {
+  background-color: #2e7d32;
+  color: white;
+  border-top: none;
+}
+
+.site-footer span {
+  color: white;
+}
+
+.event-card-title a {
+  color: #1b5e20;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.event-card-title a:hover {
+  text-decoration: underline;
+}
