@@ -6,7 +6,6 @@ using CampusEvents.Services;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpLogging;
-using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,12 +41,12 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var configuredConnection =
-    builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? builder.Configuration["DATABASE_URL"]
+	builder.Configuration["DATABASE_URL"]
+	?? builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "Set ConnectionStrings__DefaultConnection or DATABASE_URL to a PostgreSQL connection string.");
 
-var connectionString = ToNpgsqlConnectionString(configuredConnection);
+var connectionString = PostgresConnectionString.ToNpgsql(configuredConnection);
 
 
 
@@ -132,34 +131,3 @@ if (app.Environment.IsDevelopment())
     }
 }
 app.Run();
-
-static string ToNpgsqlConnectionString(string connectionString)
-{
-	if (!Uri.TryCreate(connectionString, UriKind.Absolute, out var uri) ||
-		(uri.Scheme != "postgres" && uri.Scheme != "postgresql"))
-	{
-		return connectionString;
-	}
-
-	var credentials = uri.UserInfo.Split(':', 2);
-	var database = Uri.UnescapeDataString(uri.AbsolutePath.TrimStart('/'));
-	if (credentials.Length != 2 ||
-		string.IsNullOrWhiteSpace(uri.Host) ||
-		string.IsNullOrWhiteSpace(database))
-	{
-		throw new InvalidOperationException(
-			"DATABASE_URL must include a PostgreSQL username, password, host, and database.");
-	}
-
-	var builder = new NpgsqlConnectionStringBuilder
-	{
-		Host = uri.Host,
-		Port = uri.IsDefaultPort ? 5432 : uri.Port,
-		Database = database,
-		Username = Uri.UnescapeDataString(credentials[0]),
-		Password = Uri.UnescapeDataString(credentials[1]),
-		SslMode = SslMode.VerifyFull
-	};
-
-	return builder.ConnectionString;
-}
