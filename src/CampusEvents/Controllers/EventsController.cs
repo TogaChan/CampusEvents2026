@@ -53,9 +53,11 @@ public class EventsController : Controller
 
 		if (!string.IsNullOrWhiteSpace(search))
 		{
+			var searchTerm = search.Trim().ToLowerInvariant();
+
 			query = query.Where(eventItem =>
-					eventItem.Title.Contains(search) ||
-					eventItem.Location.Contains(search));
+					eventItem.Title.ToLower().Contains(searchTerm) ||
+					eventItem.Location.ToLower().Contains(searchTerm));
 		}
 
 		if (categoryId.HasValue)
