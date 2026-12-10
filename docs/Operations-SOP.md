@@ -10,12 +10,13 @@
 ## Release procedure
 
 1. Review the source changes and ensure no credentials, database files, or generated build output are staged.
-2. Push the reviewed source to GitHub. The `CEMS CI` workflow must pass restore, Release build, tests, publish, and artifact checksum steps. For this candidate, [run #15](https://github.com/TogaChan/CampusEvents2026/actions/runs/48636586774) passed on `987b299db1b1576ab7232045e5f25b96669dfd5a` with 12/12 tests.
-3. Retain the CI run URL, tested commit SHA, test result, release artifact, and SHA-256 digest. The downloaded candidate Release ZIP matched `6af07aec9e3009e811076e15a09a5ef3538b7d1214780f82fc66da42d508bd86`.
-4. For a schema change, review the EF migration and apply it as a separate, authorized database operation before promoting the application. Never run production schema updates automatically using the web runtime identity.
-5. Add or verify `DATABASE_URL` in Vercel Project Settings for the required environments. Keep it secret.
-6. Confirm Vercel deployed the intended tested commit. Smoke-test the homepage, stylesheet, catalog, and database-backed routes. A Vercel Ready status alone is not a smoke test; this PR preview currently presents a Vercel login gate to unauthenticated HTTP checks.
-7. Run the acceptance checks in `Production-Readiness.md`; record results in `Project1-Traceability.md`.
+2. Push the reviewed source to GitHub. The `CEMS CI` workflow must pass restore, Release build, tests, publish, and artifact checksum steps. For this candidate, [run #17](https://github.com/TogaChan/CampusEvents2026/actions/runs/48638874209) passed on `a9591db870d026d79b899c986a2ed4f2c2ddebbd` with the candidate test artifact reporting 12/12 tests.
+3. Retain the CI run URL, tested commit SHA, test result, release artifact, and SHA-256 digest. The downloaded candidate Release ZIP matched `b4d3f48dc3878c0a84cee848868873fa81d0452d66aa491ae4b4c84800e369a5` (verified for the same candidate head).
+4. The disposable CI failure gate was exercised: [failure run](https://github.com/TogaChan/CampusEvents2026/actions/runs/48638921972) failed on the intentional test; [restored run #19](https://github.com/TogaChan/CampusEvents2026/actions/runs/48639497812) passed. Temporary PR #2 was closed unmerged.
+5. For a schema change, review the EF migration and apply it as a separate, authorized database operation before promoting the application. Never run production schema updates automatically using the web runtime identity.
+6. Add or verify `DATABASE_URL` in Vercel Project Settings for the required environments. Keep it secret.
+7. Confirm Vercel deployed the intended tested commit. Smoke-test the homepage, stylesheet, catalog, and database-backed routes. A Vercel Ready status alone is not a smoke test; this PR preview currently presents a Vercel login gate to unauthenticated HTTP checks.
+8. Run the acceptance checks in `Production-Readiness.md`; record results in `Project1-Traceability.md`.
 
 ## Database and secret handling
 
