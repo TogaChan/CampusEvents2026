@@ -148,6 +148,19 @@ using (var scope = app.Services.CreateScope())
                         $"Could not assign configured account to role '{roleName}': {errors}");
                 }
             }
+
+            if (!app.Environment.IsDevelopment())
+            {
+                var context =
+                    scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                var timeProvider =
+                    scope.ServiceProvider.GetRequiredService<TimeProvider>();
+
+                await DbInitializer.SeedProductionAsync(
+                    context,
+                    timeProvider,
+                    administrator.Id);
+            }
         }
     }
 }

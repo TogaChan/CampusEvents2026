@@ -6,6 +6,7 @@ namespace CampusEvents.Data;
 public static class DbInitializer
 {
 	private const string OrganizerId = "seed-organizer-001";
+	private const long ProductionSeedLockId = 7_435_910_286_447_219;
 
 	public static async Task SeedAsync(
 			ApplicationDbContext context,
@@ -25,6 +26,57 @@ public static class DbInitializer
 
 			context.Users.Add(organizer);
 		}
+
+		await context.SaveChangesAsync();
+
+		await SeedCatalogAsync(
+				context,
+				timeProvider,
+				organizer.Id);
+	}
+
+	public static async Task SeedProductionAsync(
+			ApplicationDbContext context,
+			TimeProvider timeProvider,
+			string organizerId)
+	{
+		if (string.IsNullOrWhiteSpace(organizerId))
+		{
+			throw new ArgumentException(
+					"A production organizer ID is required.",
+					nameof(organizerId));
+		}
+
+		await using var transaction =
+				await context.Database.BeginTransactionAsync();
+
+		// Vercel can start multiple instances at once. Serialize the idempotent
+		// seed so those instances cannot insert duplicate sample events.
+		await context.Database.ExecuteSqlRawAsync(
+				$"SELECT pg_advisory_xact_lock({ProductionSeedLockId})");
+
+		var organizerExists = await context.Users
+				.AnyAsync(user => user.Id == organizerId);
+
+		if (!organizerExists)
+		{
+			throw new InvalidOperationException(
+				"The configured production organizer does not exist.");
+		}
+
+		await SeedCatalogAsync(
+				context,
+				timeProvider,
+				organizerId);
+
+		await transaction.CommitAsync();
+	}
+
+	private static async Task SeedCatalogAsync(
+			ApplicationDbContext context,
+			TimeProvider timeProvider,
+			string organizerId)
+	{
 
 		async Task<Category> EnsureCategoryAsync(string name)
 		{
@@ -75,7 +127,7 @@ public static class DbInitializer
 								Status = EventStatus.Published,
 								CreatedAt = createdAt,
 								CategoryId = academic.Id,
-								OrganizerId = organizer.Id
+								OrganizerId = organizerId
 						},
 
 						new Event
@@ -89,7 +141,7 @@ public static class DbInitializer
 								Status = EventStatus.Published,
 								CreatedAt = createdAt,
 								CategoryId = career.Id,
-								OrganizerId = organizer.Id
+								OrganizerId = organizerId
 						},
 
 						new Event
@@ -103,7 +155,7 @@ public static class DbInitializer
 								Status = EventStatus.Draft,
 								CreatedAt = createdAt,
 								CategoryId = social.Id,
-								OrganizerId = organizer.Id
+								OrganizerId = organizerId
 						},
 
 						new Event
@@ -117,7 +169,7 @@ public static class DbInitializer
 								Status = EventStatus.Cancelled,
 								CreatedAt = createdAt,
 								CategoryId = social.Id,
-								OrganizerId = organizer.Id
+								OrganizerId = organizerId
 						},
 
 						new Event
@@ -131,14 +183,14 @@ public static class DbInitializer
 								Status = EventStatus.Published,
 								CreatedAt = createdAt,
 								CategoryId = career.Id,
-								OrganizerId = organizer.Id
+								OrganizerId = organizerId
 						}
 				};
 
 		var existingTitles =
 				(await context.Events
 						.AsNoTracking()
-						.Where(item => item.OrganizerId == OrganizerId)
+						.Where(item => item.OrganizerId == organizerId)
 						.Select(item => item.Title)
 						.ToListAsync())
 				.ToHashSet(StringComparer.Ordinal);

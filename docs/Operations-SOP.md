@@ -22,7 +22,7 @@
 - Neon is the selected production database for this deployment. The former local SQL Server database is not automatically copied.
 - Do not put connection strings in source control, screenshots, CI output, or support messages.
 - Keep schema-migration authority separate from the database credentials used by the running application.
-- Do not use development seed data on the public production host.
+- Production startup adds only the reviewed starter categories and sample events, assigned to the configured `ADMIN_EMAIL` account. It does not copy the former SQL Server database or create sample accounts or registrations.
 
 ## Rollback
 

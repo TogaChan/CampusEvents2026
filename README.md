@@ -34,6 +34,8 @@ dotnet ef database update --project src/CampusEvents
 
 For Vercel, keep `PORT=8080` and add Neon’s `DATABASE_URL` as a secret environment variable. The new PostgreSQL database starts empty; data in the previous local SQL Server database is not copied automatically.
 
+On the first production startup, the application adds the starter categories and sample events from `DbInitializer` when the configured `ADMIN_EMAIL` account exists. The events are assigned to that account as organizer; no sample accounts or registrations are created. The operation is idempotent.
+
 See [Vercel and Neon deployment instructions](docs/Deployment-Vercel.md) for project settings, migration handling, CI evidence, and production acceptance checks.
 
 ## Features
