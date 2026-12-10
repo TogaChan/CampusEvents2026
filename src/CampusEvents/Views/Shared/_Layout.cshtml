@@ -41,11 +41,29 @@
                             </a>
                         </li>
 
-                        <li>
-                            <a class="site-nav-link" asp-controller="Admin" asp-action="Index">
-                                Administration
-                            </a>
-                        </li>
+                        @if (User.IsInRole("Organizer"))
+                        {
+                            <li>
+                                <a class="site-nav-link" asp-controller="Events" asp-action="Manage">
+                                    My Events
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="site-nav-link" asp-controller="Events" asp-action="Create">
+                                    Create Event
+                                </a>
+                            </li>
+                        }
+                        @if (User.IsInRole("Administrator") ||
+     User.IsInRole("Organizer"))
+                        {
+                            <li>
+                                <a class="site-nav-link" asp-controller="Admin" asp-action="Index">
+                                    Administration
+                                </a>
+                            </li>
+                        }
                     }
 
                     <li>

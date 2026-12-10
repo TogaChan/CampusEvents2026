@@ -15,6 +15,7 @@
 }
 
 body {
+  background-color: #eaf7ea;
   min-height: 100vh;
   margin: 0;
   display: flex;
