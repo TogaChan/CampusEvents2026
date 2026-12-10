@@ -10,11 +10,11 @@
 ## Release procedure
 
 1. Review the source changes and ensure no credentials, database files, or generated build output are staged.
-2. Push the reviewed source to GitHub. The `CEMS CI` workflow must pass restore, Release build, tests, publish, and artifact checksum steps.
-3. Retain the CI run URL, tested commit SHA, test result, release artifact, and SHA-256 digest.
+2. Push the reviewed source to GitHub. The `CEMS CI` workflow must pass restore, Release build, tests, publish, and artifact checksum steps. For this candidate, [run #15](https://github.com/TogaChan/CampusEvents2026/actions/runs/48636586774) passed on `987b299db1b1576ab7232045e5f25b96669dfd5a` with 12/12 tests.
+3. Retain the CI run URL, tested commit SHA, test result, release artifact, and SHA-256 digest. The downloaded candidate Release ZIP matched `6af07aec9e3009e811076e15a09a5ef3538b7d1214780f82fc66da42d508bd86`.
 4. For a schema change, review the EF migration and apply it as a separate, authorized database operation before promoting the application. Never run production schema updates automatically using the web runtime identity.
 5. Add or verify `DATABASE_URL` in Vercel Project Settings for the required environments. Keep it secret.
-6. Confirm Vercel deployed the intended tested commit. Smoke-test the homepage, stylesheet, catalog, and database-backed routes.
+6. Confirm Vercel deployed the intended tested commit. Smoke-test the homepage, stylesheet, catalog, and database-backed routes. A Vercel Ready status alone is not a smoke test; this PR preview currently presents a Vercel login gate to unauthenticated HTTP checks.
 7. Run the acceptance checks in `Production-Readiness.md`; record results in `Project1-Traceability.md`.
 
 ## Database and secret handling
@@ -23,6 +23,8 @@
 - Do not put connection strings in source control, screenshots, CI output, or support messages.
 - Keep schema-migration authority separate from the database credentials used by the running application.
 - Production startup adds only the reviewed starter categories and sample events, assigned to the configured `ADMIN_EMAIL` account. It does not copy the former SQL Server database or create sample accounts or registrations.
+- Never run tests, seed scripts, or destructive migration commands against the live Neon database. Current automated tests use temporary SQLite databases; production data is not touched by CI.
+- The current Lesson 10 candidate is still in PR #1. Do not treat its CI success as production acceptance until merge and live verification.
 
 ## Rollback
 

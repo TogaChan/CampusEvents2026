@@ -5,13 +5,13 @@
 - Hosting path: Vercel Docker deployment.
 - Database provider: Neon PostgreSQL (conversion authorized by the project owner; the Lesson 10 Azure/SQL Server path was intentionally not used).
 - Public URL: https://campuseventskiara.vercel.app
-- Last observed ready deployment before the PostgreSQL conversion was published: commit `68c4aec`; the homepage and green CSS theme were visible.
-- Current local work branch: `lesson10-completion`, based on the last locally available source; pending changes are not yet pushed to GitHub or deployed to Vercel.
-- Local verification on 2026-12-10: `dotnet test tests/CampusEvents.Tests/CampusEvents.Tests.csproj --no-restore` passed 12/12 tests, including isolated SQLite relational and HTTP tests. The tests do not connect to Neon or modify production data.
-- Release verification on 2026-12-10: the same 12 tests passed in Release; `dotnet publish` succeeded and the published output contains `wwwroot/css/site.css`.
-- GitHub Actions CI run, release artifact SHA-256, and artifact download/checksum comparison: pending for this revision.
+- Current candidate: PR [#1](https://github.com/TogaChan/CampusEvents2026/pull/1), branch `codex/lesson10-completion`, head `987b299db1b1576ab7232045e5f25b96669dfd5a` (not yet merged to `main`).
+- GitHub Actions [CI run #15](https://github.com/TogaChan/CampusEvents2026/actions/runs/48636586774) completed successfully for that head. The uploaded TRX reports 12 passed, 0 failed, 12 total.
+- CI Release ZIP `cems-release.zip` was downloaded from artifact `cems-release-5abe1aa95d7ea5cd45341ac3025a7e97f103a6bc`; the included `cems-release.sha256` value `6af07aec9e3009e811076e15a09a5ef3538b7d1214780f82fc66da42d508bd86` matched a fresh SHA-256 calculation of the downloaded ZIP. GitHub's outer artifact digest is `sha256:cb8c5311f82c896594164b2669decaaa21a3f5508540903c6cc2b38d51d9a9e1`.
+- The PR's Vercel comment reports the `campuseventskiara` preview deployment Ready. A direct unauthenticated request to the preview URL returned Vercel's login page (HTTP 200), including for the CSS path; therefore the live preview's app and stylesheet could not be independently inspected.
+- Local Release publish and 12/12 Release tests also passed on 2026-12-10. The isolated SQLite tests did not connect to Neon or modify production data.
 - Neon schema migration: pending. Do not treat the current live URL as proof that database-backed production workflows work.
-- Production acceptance evidence: pending completion of the checks in `Production-Readiness.md`.
+- Deliberate failing-test CI rehearsal, production acceptance, and recovery/demo evidence: pending. See `Production-Readiness.md`.
 
 The earlier Lesson 9 feature checks below are inherited checklist records. They are not evidence that the same workflows passed against the new Neon database or the current Vercel deployment.
 
@@ -23,13 +23,12 @@ The earlier Lesson 9 feature checks below are inherited checklist records. They 
 | Registration and cancellation | RegistrationService and controllers | Previously marked verified | Pending; verify persistence and capacity |
 | Organizer and administrative workflows | Controllers and views | Previously marked verified | Pending with distinct test accounts |
 | Security refusals and protected writes | Authorization, antiforgery, validation, rate limiting | Previously marked verified | Pending on deployed host |
-| CI quality gate | `.github/workflows/cems-ci.yml` | Prior workflow existed | Workflow includes build, test, publish, migration script, and artifact steps; updated run evidence pending |
-| Release artifact and SHA-256 | CI workflow artifact | Not confirmed for this revision | Pending successful CI run |
-| Vercel hosting and CSS/static files | Dockerfile and ASP.NET static-file pipeline | Previous Vercel build was Ready | Homepage/style observed; DB-backed acceptance pending |
+| CI quality gate | `.github/workflows/cems-ci.yml` | Prior workflow existed | Run #15 passed for `987b299`; 12/12 tests passed |
+| Release artifact and SHA-256 | CI workflow artifact | Not confirmed for this revision | Downloaded ZIP checksum matched: `6af07aec9e3009e811076e15a09a5ef3538b7d1214780f82fc66da42d508bd86` |
+| Vercel hosting and CSS/static files | Dockerfile and ASP.NET static-file pipeline | Earlier production homepage/style observed | PR preview is reported Ready, but its Vercel login gate prevented an independent HTTP app/CSS check |
 | Neon schema and persistence | EF Core PostgreSQL migration | Not applicable to prior SQL Server evidence | Migration and persistence checks pending |
-| Recovery rehearsal | Recovery procedure | Not recorded | Pending or document blocker |
+| Recovery rehearsal | Recovery procedure | Not recorded | Not executed; pending in a disposable environment |
 
 ## Acceptance status
 
-The Vercel homepage and CSS were observed working in an earlier deployment, and the owner later reported that created events persist after refresh. This work has not independently verified the current deployed commit, Neon schema version, role workflows, or persistence after redeployment. Mark the deployment accepted only after the pending checks above pass and record the deployed commit, CI run URL, artifact digest, migration version, and results here.
-
+The CI gate, 12-test result, and downloaded Release ZIP checksum are verified for the PR head. The PR is not merged. No production database operation was performed. This work has not verified the current deployed commit, Neon schema version, role workflows, persistence after redeployment, the deliberate failure gate, or recovery rehearsal. Mark the deployment accepted only after the pending checks pass and record the deployed commit, migration version, and results here.
