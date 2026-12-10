@@ -180,3 +180,6 @@ if (app.Environment.IsDevelopment())
         timeProvider);
 }
 app.Run();
+
+public partial class Program { }
+

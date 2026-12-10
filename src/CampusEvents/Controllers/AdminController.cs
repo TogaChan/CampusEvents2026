@@ -40,6 +40,10 @@ public class AdminController : Controller
 	{
 		var selectedPageSize =
 				pageSize.GetValueOrDefault(DefaultPageSize);
+		if (!AllowedPageSizes.Contains(selectedPageSize))
+		{
+			selectedPageSize = DefaultPageSize;
+		}
 
 		var query = _context.Events
 				.AsNoTracking();
@@ -51,10 +55,10 @@ public class AdminController : Controller
 				totalCount /
 				(double)selectedPageSize);
 
-		var currentPage =
-				Math.Max(
-						1,
-						page.GetValueOrDefault(1));
+		var currentPage = Math.Clamp(
+				page.GetValueOrDefault(1),
+				1,
+				Math.Max(totalPages, 1));
 
 		var events = await query
 				.Include(eventItem => eventItem.Category)
@@ -121,3 +125,4 @@ public class AdminController : Controller
 
 
 }
+

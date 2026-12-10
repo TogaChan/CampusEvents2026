@@ -18,6 +18,9 @@ public class EventSearchViewModel
 
 	public int PageSize { get; set; }
 
+	public IReadOnlyList<int> PageSizeOptions { get; set; }
+			= new[] { 10, 25, 50 };
+
 	public int TotalCount { get; set; }
 
 	public int TotalPages { get; set; }
@@ -30,3 +33,4 @@ public class EventSearchViewModel
 
 
 }
+

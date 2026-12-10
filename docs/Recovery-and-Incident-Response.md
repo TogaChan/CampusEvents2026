@@ -33,4 +33,15 @@
 
 ## Recovery rehearsal status
 
-No production recovery rehearsal is recorded yet. Rehearse only in a disposable environment and document the observed result before marking recovery readiness complete.
+Status: **Not executed.** No recovery drill has been performed or recorded for this release candidate. Do not imply that recovery readiness was demonstrated.
+
+### Safe rehearsal procedure
+
+1. Create an isolated disposable test deployment and database with fictional records; do not use Vercel Production or the live Neon database.
+2. Record the initial deployment identifier, schema/migration version, test records, and recovery point.
+3. Introduce a reversible application-only fault in the disposable environment, then use the documented Vercel rollback procedure.
+4. Verify the restored page, static CSS, sign-in, role boundaries, registration, and persistence of the fictional records.
+5. If rehearsing database recovery, use only a disposable database and its provider-supported restore process. Verify the recovered records and connection permissions.
+6. Record timestamps, commands/actions, expected and observed results, elapsed time, and cleanup confirmation. Keep credentials and personal data out of the evidence.
+
+The actual rehearsal and midterm demonstration remain pending. Update this section and `Project1-Traceability.md` only after the steps have been carried out and observed.

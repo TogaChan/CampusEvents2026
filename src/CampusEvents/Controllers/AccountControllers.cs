@@ -1,9 +1,11 @@
 using CampusEvents.Models;
 using CampusEvents.ViewModels;
+using CampusEvents.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 
 namespace CampusEvents.Controllers;
@@ -12,14 +14,17 @@ public class AccountController : Controller
 {
 	private readonly UserManager<ApplicationUser> _userManager;
 	private readonly SignInManager<ApplicationUser> _signInManager;
+	private readonly ApplicationDbContext _context;
 
 	public AccountController(
 
 		UserManager<ApplicationUser> userManager,
-		SignInManager<ApplicationUser> signInManager)
+		SignInManager<ApplicationUser> signInManager,
+		ApplicationDbContext context)
 	{
 		_userManager = userManager;
 		_signInManager = signInManager;
+		_context = context;
 
 	}
 
@@ -51,28 +56,38 @@ public class AccountController : Controller
 			DisplayName = model.DisplayName
 		};
 
-		var result = await _userManager.CreateAsync(
-				user,
-				model.Password);
+		await using var transaction =
+				await _context.Database.BeginTransactionAsync();
 
-		if (result.Succeeded)
+		var result = await _userManager.CreateAsync(user, model.Password);
+
+		if (!result.Succeeded)
 		{
-			TempData["AccountNotice"] =
-					"Account created. Sign in to continue.";
+			await transaction.RollbackAsync();
+			foreach (var error in result.Errors)
+			{
+				ModelState.AddModelError(string.Empty, error.Description);
+			}
 
-			return RedirectToAction(
-					"Index",
-					"Events");
+			return View(model);
 		}
 
-		foreach (var error in result.Errors)
+		var roleResult = await _userManager.AddToRoleAsync(user, "Participant");
+		if (!roleResult.Succeeded)
 		{
-			ModelState.AddModelError(
-					string.Empty,
-					error.Description);
+			await transaction.RollbackAsync();
+			foreach (var error in roleResult.Errors)
+			{
+				ModelState.AddModelError(string.Empty, error.Description);
+			}
+
+			return View(model);
 		}
 
-		return View(model);
+		await transaction.CommitAsync();
+		TempData["AccountNotice"] = "Account created. Sign in to continue.";
+
+		return RedirectToAction("Index", "Events");
 	}
 
 	[HttpGet]
@@ -160,4 +175,5 @@ public class AccountController : Controller
 
 
 }
+
 

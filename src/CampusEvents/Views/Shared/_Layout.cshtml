@@ -14,7 +14,7 @@
                 <ul class="site-nav-list">
                     <li><a class="site-nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
                     <li><a class="site-nav-link" asp-controller="Events" asp-action="Index">Events</a></li>
-                    @if (User.IsInRole("Organizer"))
+                    @if (User.IsInRole("Organizer") || User.IsInRole("Administrator"))
                     {
                         <li><a class="site-nav-link" asp-controller="Events" asp-action="Manage">My Events</a></li>
                         <li><a class="site-nav-link" asp-controller="Events" asp-action="Create">Create Event</a></li>
@@ -52,3 +52,4 @@
     </footer>
 </body>
 </html>
+
