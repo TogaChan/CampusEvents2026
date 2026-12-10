@@ -181,12 +181,6 @@ public sealed class CampusEventsIntegrationTests
 		Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 		Assert.Contains("@media (max-width: 48rem)", css);
 	}
-	[Fact]
-	public void IntentionalCiFailure_RehearsalOnly()
-	{
-		Assert.True(false, "Deliberate CI failure rehearsal; remove immediately after confirming the gate.");
-	}
-
 }
 
 internal sealed class CampusEventsApplicationFactory : WebApplicationFactory<Program>
