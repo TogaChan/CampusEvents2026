@@ -16,8 +16,8 @@
 - EF Core uses Npgsql and a PostgreSQL migration is present.
 - Local verification on 2026-12-10: 12/12 tests passed, including HTTP and relational tests against per-test SQLite databases. The tests never connect to Neon.
 - Release publish also succeeded locally, and its output includes `wwwroot/css/site.css`.
-- GitHub Actions [run #15](https://github.com/TogaChan/CampusEvents2026/actions/runs/48636586774) passed on PR head `987b299db1b1576ab7232045e5f25b96669dfd5a`; its TRX shows 12 passed, 0 failed.
-- The downloaded Release ZIP's SHA-256 matched the value packaged by CI: `6af07aec9e3009e811076e15a09a5ef3538b7d1214780f82fc66da42d508bd86` (GitHub artifact digest: `sha256:cb8c5311f82c896594164b2669decaaa21a3f5508540903c6cc2b38d51d9a9e1`).
+- GitHub Actions [run #17](https://github.com/TogaChan/CampusEvents2026/actions/runs/48638874209) passed on PR head `a9591db870d026d79b899c986a2ed4f2c2ddebbd`; the candidate’s verified test artifact reports 12 passed, 0 failed.
+- The downloaded Release ZIP's SHA-256 matched the value packaged by CI: `b4d3f48dc3878c0a84cee848868873fa81d0452d66aa491ae4b4c84800e369a5` (GitHub wrapper artifact digest: `sha256:b8367458ec3369f4e664a021452c7a90290b19c19cbf6ac2ee434bf682abb3d9`).
 - Vercel's PR status reports the intended `campuseventskiara` preview as Ready. Direct HTTP inspection without Vercel authentication was intercepted by its login page, so preview route/CSS behavior is not independently verified for this candidate.
 - Azure deployment workflow was removed because Azure is not the selected host.
 
@@ -25,7 +25,7 @@
 
 - [x] A successful GitHub Actions CI run for the PR candidate, with actual test count and passing result (12/12).
 - [x] Release ZIP retained and its packaged SHA-256 verified against the downloaded ZIP.
-- [ ] Run the disposable-branch deliberate failing-test exercise; confirm CI fails, restore the test, and confirm CI passes.
+- [x] Disposable CI failure gate: [failure run](https://github.com/TogaChan/CampusEvents2026/actions/runs/48638921972) caught the intentional test; restored branch [run #19](https://github.com/TogaChan/CampusEvents2026/actions/runs/48639497812) passed, and rehearsal PR #2 was closed unmerged.
 - [ ] Confirm the intended Neon schema/migration version and least-privilege runtime access. No production database was changed by the local test run.
 - [ ] Confirm Vercel has the Neon `DATABASE_URL` secret in the intended environments without exposing it in logs.
 - [ ] After merge, confirm the Vercel production deployment points to the tested commit and reaches Neon over TLS.
