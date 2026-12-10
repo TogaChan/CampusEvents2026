@@ -6,11 +6,12 @@
 - Hosting: Vercel.
 - Database: Neon PostgreSQL, replacing the previous local SQL Server setup for this deployment by explicit project-owner choice.
 - Secrets: configure `DATABASE_URL` in Vercel Project Settings for Production and Preview. Never commit the value or paste it into workflow logs.
+- Administration: set `ADMIN_EMAIL` to the trusted owner account. Production startup ensures the Identity roles exist and grants that account Administrator and Organizer access; administration endpoints require Administrator.
 - Public homepage and CSS were observed working at https://campuseventskiara.vercel.app on a prior ready deployment.
 
 ## Verified locally / in source
 
-- Identity, authorization attributes, antiforgery validation, account rate limiting, and development-only demo seeding remain in the application.
+- Identity, Administrator-gated management endpoints, antiforgery validation, account rate limiting, and development-only demo seeding remain in the application.
 - Static files are served through ASP.NET Core; the shared layout references the site stylesheet.
 - EF Core uses Npgsql and a PostgreSQL migration is present.
 - CI now restores, builds, runs tests, publishes a ZIP, calculates SHA-256, and uploads artifacts when run successfully.

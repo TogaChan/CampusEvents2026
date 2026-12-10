@@ -6,6 +6,16 @@
 
 <h1>Users</h1>
 
+@if (TempData["StatusMessage"] is string statusMessage)
+{
+	<p class="status-message" role="status">@statusMessage</p>
+}
+
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+	<p class="error-message" role="alert">@errorMessage</p>
+}
+
 <table>
 
 	<thead>

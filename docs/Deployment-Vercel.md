@@ -14,6 +14,7 @@ Public URL observed previously: https://campuseventskiara.vercel.app. The earlie
 - Build and install commands: leave unset; Vercel should use the Dockerfile.
 - Runtime environment: `ASPNETCORE_ENVIRONMENT=Production` is set by the image.
 - Database variable: add Neon’s PostgreSQL URI as the secret `DATABASE_URL` for Production and Preview. Do not put its value in Git, issue comments, screenshots, or logs.
+- Administrator bootstrap: set `ADMIN_EMAIL` to the email of the one account that should receive Administrator and Organizer roles. The application creates the built-in roles and grants these two roles to that account once it exists. Keep this value limited to the trusted owner account.
 - Port: the image listens on `$PORT` and defaults to 8080. Do not configure a different hard-coded container port.
 
 ## CI and deployment gate
@@ -44,4 +45,4 @@ Review the generated script, then execute it only against the intended Neon data
 4. Verify access restrictions using disposable test accounts; do not use real participant data.
 5. Record the commit, CI run URL, artifact digest, migration version, and actual outcomes in `Project1-Traceability.md`.
 
-Current state: the homepage/CSS passed on a previous deployment; CI, Neon migration, and database-backed production acceptance for the PostgreSQL revision remain pending.
+Role initialization runs at application startup in every environment. The administrative controllers require the `Administrator` role; keep `ADMIN_EMAIL` configured so the owner account can manage users and categories.

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CampusEvents.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Administrator")]
 public class AdminController : Controller
 {
 	private const int DefaultPageSize = 10;

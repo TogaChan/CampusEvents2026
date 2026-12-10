@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CampusEvents.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Administrator")]
 public class AdminCategoriesController : Controller
 {
 	private readonly ApplicationDbContext _context;

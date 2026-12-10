@@ -97,6 +97,61 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+// Identity roles are required by authorization and organizer assignment in every
+// environment. Development-only seeding left production without these rows.
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager =
+        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var userManager =
+        scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+    foreach (var roleName in new[] { "Administrator", "Organizer", "Participant" })
+    {
+        if (await roleManager.RoleExistsAsync(roleName))
+        {
+            continue;
+        }
+
+        var result = await roleManager.CreateAsync(new IdentityRole(roleName));
+
+        // Another serverless instance may have created the role concurrently.
+        if (!result.Succeeded && !await roleManager.RoleExistsAsync(roleName))
+        {
+            var errors = string.Join(", ", result.Errors.Select(error => error.Code));
+            throw new InvalidOperationException(
+                $"Could not initialize Identity role '{roleName}': {errors}");
+        }
+    }
+
+    // Explicitly configured account bootstrap keeps production administration
+    // available without granting management access to every signed-in user.
+    var administratorEmail = builder.Configuration["ADMIN_EMAIL"];
+    if (!string.IsNullOrWhiteSpace(administratorEmail))
+    {
+        var administrator = await userManager.FindByEmailAsync(administratorEmail);
+        if (administrator is not null)
+        {
+            foreach (var roleName in new[] { "Administrator", "Organizer" })
+            {
+                if (await userManager.IsInRoleAsync(administrator, roleName))
+                {
+                    continue;
+                }
+
+                var result = await userManager.AddToRoleAsync(administrator, roleName);
+                if (!result.Succeeded &&
+                    !await userManager.IsInRoleAsync(administrator, roleName))
+                {
+                    var errors = string.Join(", ", result.Errors.Select(error => error.Code));
+                    throw new InvalidOperationException(
+                        $"Could not assign configured account to role '{roleName}': {errors}");
+                }
+            }
+        }
+    }
+}
+
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
@@ -107,27 +162,8 @@ if (app.Environment.IsDevelopment())
     var timeProvider =
         scope.ServiceProvider.GetRequiredService<TimeProvider>();
 
-    var roleManager =
-        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-
     await DbInitializer.SeedAsync(
         context,
         timeProvider);
-
-    var roles = new[]
-    {
-        "Administrator",
-        "Organizer",
-        "Participant"
-    };
-
-    foreach (var role in roles)
-    {
-        if (!await roleManager.RoleExistsAsync(role))
-        {
-            await roleManager.CreateAsync(
-                new IdentityRole(role));
-        }
-    }
 }
 app.Run();

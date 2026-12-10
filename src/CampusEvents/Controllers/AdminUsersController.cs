@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CampusEvents.Controllers;
 
-[Authorize]
+[Authorize(Roles = "Administrator")]
 public class AdminUsersController : Controller
 {
 	private readonly UserManager<ApplicationUser> _userManager;
@@ -61,9 +61,28 @@ public class AdminUsersController : Controller
 			return NotFound();
 		}
 
-		await _userManager.AddToRoleAsync(
+		if (await _userManager.IsInRoleAsync(user, "Organizer"))
+		{
+			TempData["StatusMessage"] =
+					"This user already has Organizer access.";
+
+			return RedirectToAction(nameof(Index));
+		}
+
+		var result = await _userManager.AddToRoleAsync(
 				user,
 				"Organizer");
+
+		if (!result.Succeeded)
+		{
+			TempData["ErrorMessage"] =
+					$"Could not grant Organizer access: {string.Join(" ", result.Errors.Select(error => error.Description))}";
+
+			return RedirectToAction(nameof(Index));
+		}
+
+		TempData["StatusMessage"] =
+				"Organizer access was granted successfully.";
 
 		return RedirectToAction(nameof(Index));
 	}
@@ -81,9 +100,20 @@ public class AdminUsersController : Controller
 			return NotFound();
 		}
 
-		await _userManager.RemoveFromRoleAsync(
+		var result = await _userManager.RemoveFromRoleAsync(
 				user,
 				"Organizer");
+
+		if (!result.Succeeded)
+		{
+			TempData["ErrorMessage"] =
+					$"Could not remove Organizer access: {string.Join(" ", result.Errors.Select(error => error.Description))}";
+
+			return RedirectToAction(nameof(Index));
+		}
+
+		TempData["StatusMessage"] =
+				"Organizer access was removed successfully.";
 
 		return RedirectToAction(nameof(Index));
 	}
