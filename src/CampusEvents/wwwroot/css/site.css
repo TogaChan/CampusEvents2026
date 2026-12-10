@@ -192,6 +192,7 @@ body {
 .event-management-item,
 .management-card,
 .confirmation-panel,
+.event-card,
 table {
   background: white;
   border-radius: 12px;
@@ -200,6 +201,11 @@ table {
 
 .event-management-item {
   padding: 1rem;
+}
+
+.event-card {
+  padding: 1rem 1.25rem;
+  margin-block: 1rem;
 }
 
 .management-card {
@@ -300,4 +306,179 @@ tr:hover {
 
 .event-card-title a:hover {
   text-decoration: underline;
+}
+
+/* Responsive navigation, forms, and event management */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  color: #1f2328;
+}
+
+.site-header-inner {
+  justify-content: space-between;
+}
+
+.site-nav-list {
+  align-items: center;
+}
+
+.site-nav-list a,
+.site-nav-list button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.site-nav-list form {
+  margin: 0;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+form:not(.site-nav-list form) {
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+}
+
+form > div:has(> label) {
+  display: grid;
+  gap: 0.35rem;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #8c959f;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+button,
+.button-primary,
+.button-secondary,
+.button-back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.button-back {
+  width: fit-content;
+  padding: 0.6rem 1rem;
+  border: 1px solid #8c959f;
+  border-radius: 8px;
+  color: #1f2328;
+  background: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.page-back-link {
+  margin-block: 0 1rem;
+}
+
+.event-actions {
+  align-items: center;
+}
+
+.event-actions a,
+.event-actions button {
+  min-height: 44px;
+}
+
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+th,
+td {
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 48rem) {
+  .site-shell {
+    width: min(100% - 1.25rem, 72rem);
+  }
+
+  .site-header-inner {
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+
+  .site-nav,
+  .site-nav-list {
+    width: 100%;
+  }
+
+  .site-nav-list {
+    display: flex;
+    gap: 0.25rem 0.8rem;
+  }
+
+  .page-content {
+    padding-block: 1.25rem 2rem;
+  }
+
+  .page-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .page-heading > a,
+  form > button,
+  form > .button-back {
+    width: 100%;
+  }
+
+  .event-management-item {
+    padding: 0.9rem;
+  }
+
+  .event-actions > * {
+    flex: 1 1 9rem;
+  }
+
+  .event-actions form button,
+  .event-actions a {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -6,6 +6,10 @@
 
 <h1>Create Event</h1>
 
+<p class="page-back-link">
+	<a asp-controller="Events" asp-action="Manage" class="button-secondary">&larr; Back to My Events</a>
+</p>
+
 <form method="post">
 
 	<div asp-validation-summary="All"></div>
@@ -50,5 +54,6 @@
 	<button type="submit">
 		Create Event
 	</button>
+	<a asp-controller="Events" asp-action="Manage" class="button-back">Cancel</a>
 
 </form>

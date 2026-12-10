@@ -251,6 +251,7 @@ public class EventsController : Controller
 		_context.Events.Add(eventItem);
 
 		await _context.SaveChangesAsync();
+		TempData["StatusMessage"] = "Event created as a draft. You can publish it from this page.";
 
 		return RedirectToAction(nameof(Manage));
 	}
