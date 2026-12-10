@@ -22,11 +22,12 @@ Campus Events Management System (CEMS)
 ## Verification status
 
 - Local SDK detected: .NET SDK 10.0.404.
-- Local source revision: current `main` HEAD; it has not yet been pushed to GitHub.
-- Local verification: 2 controller unit tests passed; Release publish succeeded and contains `wwwroot/css/site.css`; EF generated an idempotent PostgreSQL migration script without connecting to Neon.
-- Test coverage is limited to two controller unit tests; relational and HTTP integration tests are still required for full Lesson 10 acceptance.
+- Local source branch: `lesson10-completion`; current working changes have not yet been pushed to GitHub.
+- Local verification on 2026-12-10: 12/12 tests passed, including HTTP and relational integration tests against isolated SQLite files. Tests did not connect to Neon or change production data.
+- Release configuration tests passed and `dotnet publish` produced the static CSS asset in the publish output.
+- GitHub Actions verification, release artifact digest validation, and deployed acceptance evidence for this revision are pending.
 - Local NuGet vulnerability-data access returned NU1900, so the package audit result from this environment is inconclusive; review the audit output from GitHub Actions.
-- CI workflow and test project were updated, but a successful GitHub Actions run for this revision has not yet been recorded.
+- CI workflow and test project were extended, but a successful GitHub Actions run for this revision has not yet been recorded.
 - The previous Vercel homepage/CSS deployment was observed ready; it predates the current PostgreSQL conversion.
 - The PostgreSQL migration has not yet been applied to Neon.
 - Database-backed production acceptance and persistence after redeploy remain pending.
@@ -34,3 +35,4 @@ Campus Events Management System (CEMS)
 ## Release decision
 
 Status: **Candidate only; not yet accepted for final evaluation.** Attach the CI run, release artifact digest, deployed commit, Neon migration evidence, and end-to-end acceptance results before changing this status.
+

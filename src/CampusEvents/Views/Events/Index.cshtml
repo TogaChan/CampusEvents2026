@@ -41,6 +41,23 @@
 		</select>
 	</div>
 
+	<div>
+		<label for="pageSize">Events per page</label>
+		<select id="pageSize" name="pageSize">
+			@foreach (var size in Model.PageSizeOptions)
+			{
+				if (Model.PageSize == size)
+				{
+					<option value="@size" selected>@size</option>
+				}
+				else
+				{
+					<option value="@size">@size</option>
+				}
+			}
+		</select>
+	</div>
+
 	<button type="submit">
 		Search
 	</button>
@@ -97,12 +114,12 @@
 </section>
 @if (Model.TotalPages > 1)
 {
-	<nav>
+	<nav class="pagination" aria-label="Event pages">
 
 		@if (Model.CurrentPage > 1)
 		{
 			<a asp-action="Index" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId"
-				 asp-route-page="@(Model.CurrentPage - 1)">
+				 asp-route-pageSize="@Model.PageSize" asp-route-page="@(Model.CurrentPage - 1)">
 				Previous
 			</a>
 		}
@@ -114,10 +131,11 @@
 		@if (Model.CurrentPage < Model.TotalPages)
 		{
 			<a asp-action="Index" asp-route-search="@Model.Search" asp-route-categoryId="@Model.CategoryId"
-				 asp-route-page="@(Model.CurrentPage + 1)">
+				 asp-route-pageSize="@Model.PageSize" asp-route-page="@(Model.CurrentPage + 1)">
 				Next
 			</a>
 		}
 
 	</nav>
 }
+

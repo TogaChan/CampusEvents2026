@@ -16,7 +16,8 @@ public class EventsController : Controller
 	private readonly TimeProvider _timeProvider;
 	private readonly UserManager<ApplicationUser> _userManager;
 
-	private const int PublicPageSize = 10;
+	private const int DefaultPublicPageSize = 10;
+	private static readonly int[] AllowedPublicPageSizes = { 10, 25, 50 };
 
 	public EventsController(
 			ILogger<EventsController> logger,
@@ -33,7 +34,8 @@ public class EventsController : Controller
 	public async Task<IActionResult> Index(
 			string? search,
 			int? categoryId,
-			int? page)
+			int? page,
+			int? pageSize)
 	{
 		_logger.LogInformation(
 				"Loading Published upcoming CEMS events.");
@@ -42,7 +44,10 @@ public class EventsController : Controller
 				.GetLocalNow()
 				.DateTime;
 
-		var currentPage = page ?? 1;
+		var requestedPageSize = pageSize.GetValueOrDefault(DefaultPublicPageSize);
+		var selectedPageSize = AllowedPublicPageSizes.Contains(requestedPageSize)
+				? requestedPageSize
+				: DefaultPublicPageSize;
 
 		var query = _context.Events
 				.AsNoTracking()
@@ -67,12 +72,14 @@ public class EventsController : Controller
 		}
 
 		var totalCount = await query.CountAsync();
+		var totalPages = (int)Math.Ceiling(totalCount / (double)selectedPageSize);
+		var currentPage = Math.Clamp(page.GetValueOrDefault(1), 1, Math.Max(totalPages, 1));
 
 		var events = await query
 				.OrderBy(eventItem => eventItem.StartDateTime)
 				.ThenBy(eventItem => eventItem.Id)
-				.Skip((currentPage - 1) * PublicPageSize)
-				.Take(PublicPageSize)
+				.Skip((currentPage - 1) * selectedPageSize)
+				.Take(selectedPageSize)
 				.ToListAsync();
 
 		var viewModel = new EventSearchViewModel
@@ -86,12 +93,12 @@ public class EventsController : Controller
 
 			Search = search,
 			CategoryId = categoryId,
+			PageSizeOptions = AllowedPublicPageSizes,
 
 			CurrentPage = currentPage,
-			PageSize = PublicPageSize,
+			PageSize = selectedPageSize,
 			TotalCount = totalCount,
-			TotalPages = (int)Math.Ceiling(
-						totalCount / (double)PublicPageSize)
+			TotalPages = totalPages
 		};
 
 		return View(viewModel);
@@ -142,7 +149,7 @@ public class EventsController : Controller
 
 
 
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	public async Task<IActionResult> Manage()
 	{
 		var user = await _userManager.GetUserAsync(User);
@@ -200,7 +207,7 @@ public class EventsController : Controller
 	}
 
 	[HttpGet]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	public async Task<IActionResult> Create()
 	{
 		var model = new EventInputModel();
@@ -211,7 +218,7 @@ public class EventsController : Controller
 	}
 
 	[HttpPost]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	[ValidateAntiForgeryToken]
 	public async Task<IActionResult> Create(
 			EventInputModel model)
@@ -257,7 +264,7 @@ public class EventsController : Controller
 	}
 
 	[HttpGet]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	public async Task<IActionResult> Edit(int id)
 	{
 		var organizer = await _userManager.GetUserAsync(User);
@@ -296,7 +303,7 @@ public class EventsController : Controller
 	}
 
 	[HttpPost]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	[ValidateAntiForgeryToken]
 	public async Task<IActionResult> Edit(
 			int id,
@@ -366,7 +373,7 @@ public class EventsController : Controller
 	}
 
 	[HttpPost]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	[ValidateAntiForgeryToken]
 	public async Task<IActionResult> Publish(int id)
 	{
@@ -409,7 +416,7 @@ public class EventsController : Controller
 	}
 
 	[HttpPost]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	[ValidateAntiForgeryToken]
 	public async Task<IActionResult> Cancel(int id)
 	{
@@ -452,7 +459,7 @@ public class EventsController : Controller
 	}
 
 	[HttpGet]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	public async Task<IActionResult> Delete(int id)
 	{
 		var organizer = await _userManager.GetUserAsync(User);
@@ -477,7 +484,7 @@ public class EventsController : Controller
 	}
 
 	[HttpPost]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	[ValidateAntiForgeryToken]
 	public async Task<IActionResult> DeleteConfirmed(int id)
 	{
@@ -612,7 +619,7 @@ public class EventsController : Controller
 
 
 	[HttpGet]
-	[Authorize]
+	[Authorize(Roles = "Organizer,Administrator")]
 	public async Task<IActionResult> Registrations(int id)
 	{
 		var organizer = await _userManager.GetUserAsync(User);
@@ -676,3 +683,4 @@ public class EventsController : Controller
 
 
 }
+
