@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: read
+  deployments: read
+  statuses: read
 
 jobs:
   build-test-publish:
@@ -94,3 +96,9 @@ jobs:
           response="$(curl --fail-with-body --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK_URL")"
           job_id="$(echo "$response" | jq -er '.job.id')"
           echo "Vercel accepted the production deployment request (job: $job_id)."
+      - name: Wait for the production deployment to be ready
+        uses: vercel/wait-for-deployment-action@0e2b0c5c5cce31f1648108aeec56467187aca037
+        with:
+          environment: production
+          timeout: 600
+          check-interval: 10
