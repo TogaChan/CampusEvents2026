@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: read
+  deployments: read
+  statuses: read
 
 jobs:
   build-test-publish:
@@ -74,3 +76,30 @@ jobs:
             cems-migration.sha256
           if-no-files-found: error
           retention-days: 14
+
+  deploy-vercel:
+    name: Deploy to Vercel production
+    runs-on: ubuntu-latest
+    needs: build-test-publish
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Vercel production Deploy Hook
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        shell: bash
+        run: |
+          if [[ -z "${VERCEL_DEPLOY_HOOK_URL:-}" ]]; then
+            echo "::error::Add VERCEL_DEPLOY_HOOK_URL to GitHub Actions secrets."
+            exit 1
+          fi
+          response="$(curl --fail-with-body --silent --show-error --request POST "$VERCEL_DEPLOY_HOOK_URL")"
+          job_id="$(echo "$response" | jq -er '.job.id')"
+          echo "Vercel accepted the production deployment request (job: $job_id)."
+      - name: Wait for the production deployment to be ready
+        uses: vercel/wait-for-deployment-action@0e2b0c5c5cce31f1648108aeec56467187aca037
+        with:
+          project-slug: campuseventskiara
+          environment: production
+          timeout: 600
+          check-interval: 10
