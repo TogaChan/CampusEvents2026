@@ -124,6 +124,23 @@ public class EventsController : Controller
 
 		var user = await _userManager.GetUserAsync(User);
 
+		// Published events are public. Non-published events are visible only to
+		// their Organizer owner or an Administrator. Return 404 otherwise so we
+		// do not disclose whether a private event exists.
+		if (eventItem.Status != EventStatus.Published)
+		{
+			var isOrganizerOwner = user is not null &&
+					user.Id == eventItem.OrganizerId &&
+					await _userManager.IsInRoleAsync(user, "Organizer");
+			var isAdministrator = user is not null &&
+					await _userManager.IsInRoleAsync(user, "Administrator");
+
+			if (!isOrganizerOwner && !isAdministrator)
+			{
+				return NotFound();
+			}
+		}
+
 		var viewModel = new EventDetailsViewModel
 		{
 			EventItem = eventItem,
