@@ -45,3 +45,9 @@ See [Vercel and Neon deployment instructions](docs/Deployment-Vercel.md) for pro
 - Organizer event management and participant registration workflows
 - Administrative event and category oversight
 - Database constraints for category uniqueness, duplicate registrations, event capacity, and organizer ownership
+
+## CI/CD and traceability
+
+GitHub Actions runs CI on pull requests and `main`. Production CD waits for CI and requests Vercel deployment through the repository secret `VERCEL_DEPLOY_HOOK_URL`; configure it as described in [docs/Deployment-Vercel.md](docs/Deployment-Vercel.md). `vercel.json` disables Vercel's automatic commit deployment for `main` to avoid duplicate production releases.
+
+See [RTM.md](RTM.md) for the requirement/use-case matrix and evidence status.
