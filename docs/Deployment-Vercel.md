@@ -12,7 +12,7 @@ GitHub `main` is connected to Vercel and uses the repository-root `Dockerfile.ve
 
 ## CI and production CD
 
-`.github/workflows/cems-ci.yml` restores, builds, tests, publishes and packages release/migration artifacts. Its `deploy-vercel` job waits for the CI job and runs only for pushes to `main` (or manual dispatch on `main`). It sends a POST request to a Vercel Deploy Hook, then waits for Vercel's GitHub deployment status to report the same commit Ready. A failed or timed-out deployment fails the CD job.
+`.github/workflows/cems-ci.yml` restores, builds, tests, publishes and packages release/migration artifacts. Its `deploy-vercel` job waits for the CI job and runs only for pushes to `main` (or manual dispatch on `main`). It sends a POST request to a Vercel Deploy Hook, then waits for the `campuseventskiara` project's GitHub deployment status to report the same commit Ready. A failed or timed-out deployment fails the CD job.
 
 ### One-time setup
 
